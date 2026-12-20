@@ -744,3 +744,30 @@ body:has(#viewer:not([hidden])) #resume { display: none; }
 #doc-body h3:first-child { margin-top: 0; }
 #doc-body p { margin: 6px 0; } #doc-body ul { margin: 6px 0; padding-left: 18px; } #doc-body li { margin: 3px 0; }
 @media (max-width: 640px) { .doc-cols { grid-template-columns: 1fr; } #doc-toc { flex-direction: row; flex-wrap: wrap; max-height: 84px; } }
+
+/* ---------- Téléphone : vue 3D sans chevauchements ---------- */
+@media (max-width: 760px) {
+  /* pavés côte à côte, au-dessus du dock, à droite du rail */
+  #navpad3d { top: auto; bottom: 74px; right: 6px; flex-direction: row-reverse; align-items: flex-end; gap: 6px; }
+  #navpad3d .navpad .btn { min-width: 34px; min-height: 34px; }
+  /* mini-carte réduite sous la barre, à droite (le bouton d'agrandissement reste disponible) */
+  #minimap:not(.big) { width: 104px; height: 104px; top: 112px; bottom: auto; right: 6px; }
+  #rail { left: 6px; }
+  #dock { bottom: 10px; }
+  #doc { inset: 2vh 50% auto 50%; max-height: 94vh; width: calc(100vw - 12px); padding: 10px; }
+  #addr-card { right: 6px; left: 6px; width: auto; bottom: 126px; max-height: 45vh; }
+  #pointinfo { right: 6px; left: 6px; width: auto; }
+  #scalebar { right: auto; left: 64px; bottom: 206px; }
+  #btn-map { font-size: 0; gap: 0; padding: 0 10px; } #btn-map .ico { margin: 0; } /* icône seule : la barre tient sur une ligne */
+  #bar { flex-wrap: nowrap; }
+}
+@media (max-width: 760px) { #bar:has(#search:not([hidden])) { flex-wrap: wrap; } }
+@media (max-width: 520px) {
+  #clock { display: none; }
+  #bar .lang-select { width: 56px; }
+}
+@media (max-width: 760px) and (orientation: landscape) {
+  #navpad3d { bottom: 64px; }
+  #rail { top: 70px; max-height: calc(100vh - 140px); }
+  #minimap:not(.big) { top: 70px; }
+}
