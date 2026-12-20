@@ -17,7 +17,7 @@ async function compute() {
 }
 async function compute1() {
   const s = state.store, g = state.ground; if (!s || !g) return;
-  $('bld-info').textContent = tr('Calcul…'); $('bld-go').disabled = true;
+  $('bz-info').textContent = tr('Calcul…'); $('bld-go').disabled = true;
   const token = state.loadToken, [plu, sup, risk] = await Promise.all(['plu', 'sup', 'risk'].map(ensureData));
   if (token !== state.loadToken) return;
   const [ox, oy] = s.origin, loc = (it) => it.rings[0].map((c) => { const [X, Y] = toL93.forward(c); return [X - ox, Y - oy]; });
@@ -37,18 +37,18 @@ async function compute1() {
   }
   map = { cell: g.cell * step, n: pos.length / 3, data: { length: pos.length / 3, attributes: { getPosition: { value: Float32Array.from(pos), size: 3 }, getColor: { value: Uint8Array.from(cols), size: 4, normalized: true } } }, for: state.store };
   const sm = scoreSummary(scores), pct = (v) => Math.round((100 * v) / Math.max(1, sm.n));
-  $('bld-show').hidden = false; $('bld-on').checked = true; $('bld-legend').hidden = false; $('bld-go').disabled = false;
-  $('bld-legend').style.background = 'linear-gradient(90deg, rgb(220,60,50), rgb(220,220,60), rgb(50,220,60))';
-  $('bld-info').textContent = tr(`emplacements favorables : ${pct(sm.good)} % · moyens : ${pct(sm.mid)} % · défavorables ou occupés : ${pct(sm.bad)} % (${zones.length ? 'zonage du PLU pris en compte' : 'pas de PLU numérisé ici'}) — indicatif : ne remplace ni un certificat d'urbanisme ni une étude de sol`);
+  $('bz-show').hidden = false; $('bz-on').checked = true; $('bz-legend').hidden = false; $('bld-go').disabled = false;
+  $('bz-legend').style.background = 'linear-gradient(90deg, rgb(220,60,50), rgb(220,220,60), rgb(50,220,60))';
+  $('bz-info').textContent = tr(`emplacements favorables : ${pct(sm.good)} % · moyens : ${pct(sm.mid)} % · défavorables ou occupés : ${pct(sm.bad)} % (${zones.length ? 'zonage du PLU pris en compte' : 'pas de PLU numérisé ici'}) — indicatif : ne remplace ni un certificat d'urbanisme ni une étude de sol`);
   hooks.refresh();
 }
 
 function layers(k) {
-  if (!map || map.for !== state.store || !$('bld-on').checked) return [];
+  if (!map || map.for !== state.store || !$('bz-on').checked) return [];
   return [new PointCloudLayer({ id: 'buildable', data: map.data, pointSize: map.cell * 0.98, sizeUnits: 'common', material: false, modelMatrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, k, 0, 0, 0, 0, 1], opacity: 0.75 })];
 }
-export function resetBuildable() { map = null; if ($('bld-go')) $('bld-go').disabled = false; if ($('bld-show')) { $('bld-show').hidden = true; $('bld-legend').hidden = true; $('bld-info').textContent = ''; } }
+export function resetBuildable() { map = null; if ($('bld-go')) $('bld-go').disabled = false; if ($('bz-show')) { $('bz-show').hidden = true; $('bz-legend').hidden = true; $('bz-info').textContent = ''; } }
 export function initBuildable() {
   hooks.layerProviders.push(layers);
-  $('bld-go').onclick = compute; $('bld-on').onchange = () => hooks.refresh();
+  $('bld-go').onclick = compute; $('bz-on').onchange = () => hooks.refresh();
 }

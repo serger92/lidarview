@@ -1,5 +1,8 @@
 // Traduction allemande de l'interface (français → de). Les entrées proviennent de la même liste que l'anglais (js/i18n.js).
 export const WORDS = {
+  "Lidar": "Lidar",
+  "View": "View",
+
   "Documentation": "Dokumentation",
   "Documentation complète": "Vollständige Dokumentation",
   "Rechercher dans la documentation": "In der Dokumentation suchen",

@@ -1,18 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- LidarView : un émetteur laser, un éventail de faisceaux et un relief fait de points colorés par l'altitude -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- LidarView : un point laser, son faisceau en éventail et trois courbes de niveau colorées par l'altitude -->
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a2233"/><stop offset="1" stop-color="#0b0e14"/></linearGradient>
-    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd4ff" stop-opacity=".9"/><stop offset="1" stop-color="#7fd4ff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2a4a"/><stop offset="1" stop-color="#080b13"/></linearGradient>
+    <linearGradient id="ridge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4f9dff"/><stop offset=".5" stop-color="#34d399"/><stop offset="1" stop-color="#fbbf24"/></linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fe3ff" stop-opacity=".85"/><stop offset="1" stop-color="#9fe3ff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#bff0ff" stop-opacity=".9"/><stop offset="1" stop-color="#7fd4ff" stop-opacity="0"/></radialGradient>
   </defs>
-  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
-  <path d="M13 12 L58 30 L58 52 Z" fill="url(#beam)" opacity=".18"/>
-  <g stroke="#7fd4ff" stroke-width="1" stroke-opacity=".55" stroke-linecap="round">
-    <line x1="13" y1="12" x2="22" y2="49"/><line x1="13" y1="12" x2="36" y2="41"/><line x1="13" y1="12" x2="50" y2="32"/>
+  <rect width="128" height="128" rx="30" fill="url(#bg)"/>
+  <rect x="1.5" y="1.5" width="125" height="125" rx="28.5" fill="none" stroke="#9fb9ff" stroke-opacity=".22" stroke-width="3"/>
+  <path d="M64 34 L24 86 L104 86 Z" fill="url(#beam)" opacity=".28"/>
+  <g stroke="#9fe3ff" stroke-width="1.6" stroke-opacity=".6" stroke-linecap="round"><line x1="64" y1="34" x2="36" y2="80"/><line x1="64" y1="34" x2="64" y2="76"/><line x1="64" y1="34" x2="92" y2="80"/></g>
+  <g fill="none" stroke="url(#ridge)" stroke-width="6" stroke-linecap="round">
+    <path d="M20 86 Q42 66 64 80 T108 76" opacity="1"/>
+    <path d="M20 100 Q44 84 66 94 T108 92" opacity=".7"/>
+    <path d="M24 113 Q46 102 68 108 T104 106" opacity=".4"/>
   </g>
-  <g fill="#3b82f6"><circle cx="9" cy="52" r="2"/><circle cx="15" cy="53" r="2"/><circle cx="21" cy="51" r="2"/></g>
-  <g fill="#2fbf71"><circle cx="27" cy="47" r="2"/><circle cx="33" cy="44" r="2"/><circle cx="39" cy="41" r="2"/></g>
-  <g fill="#f2c14e"><circle cx="45" cy="37" r="2"/><circle cx="51" cy="33" r="2"/></g>
-  <g fill="#ff6b5e"><circle cx="56" cy="29" r="2"/></g>
-  <g fill="#5aa9ff" opacity=".55"><circle cx="15" cy="58" r="1.4"/><circle cx="27" cy="55" r="1.4"/><circle cx="39" cy="51" r="1.4"/><circle cx="51" cy="44" r="1.4"/></g>
-  <circle cx="13" cy="12" r="5" fill="#7fd4ff" opacity=".25"/><circle cx="13" cy="12" r="2.8" fill="#e8f6ff"/>
+  <circle cx="64" cy="34" r="17" fill="url(#glow)"/><circle cx="64" cy="34" r="6.5" fill="#f2fbff"/>
 </svg>

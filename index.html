@@ -46,7 +46,6 @@
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 11h7"/></symbol>
     <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8M12 17h.01"/></symbol>
     <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></symbol>
-    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
   </defs>
 </svg>
@@ -82,9 +81,10 @@
 <div id="splash" aria-hidden="true">
   <canvas id="splash-cv"></canvas>
   <div class="sp-center">
-    <img class="sp-logo" src="favicon.svg" alt="">
-    <h1 class="sp-title">LidarView</h1>
+    <div class="sp-mark"><i class="sp-ring"></i><i class="sp-ring r2"></i><img class="sp-logo" src="favicon.svg" alt=""></div>
+    <h1 class="sp-title"><b>Lidar</b><span>View</span></h1>
     <p class="sp-tag">Le relief de la France en 3D</p>
+    <div class="sp-bar"><i></i></div>
   </div>
 </div>
 <div id="resume" class="glass" hidden><span id="resume-t"></span><button id="resume-go" class="btn primary" type="button">Reprendre</button><button id="resume-no" class="btn icon" type="button" title="Ignorer" aria-label="Ignorer">✕</button></div>
@@ -609,9 +609,9 @@
       <small class="about-note">Couches d'information publique (ventes, urbanisme, risques, patrimoine, nature, eau, énergie, population, occupation du sol) posées sur la scène. Chaque couche se charge à la demande ; seule l'emprise de la zone est envoyée aux services publics.</small>
       <div id="od-list"></div>
       <button id="bld-go" class="btn" type="button" title="Note chaque emplacement d'après la pente, le bâti et les arbres, le zonage du PLU, les servitudes et les risques (indicatif)">Terrain constructible (indicatif)</button>
-      <label class="check" id="bld-show" hidden><input id="bld-on" type="checkbox" checked><span>Afficher la carte du terrain constructible</span></label>
-      <div id="bld-legend" class="legend-bar" hidden></div>
-      <small id="bld-info"></small>
+      <label class="check" id="bz-show" hidden><input id="bz-on" type="checkbox" checked><span>Afficher la carte du terrain constructible</span></label>
+      <div id="bz-legend" class="legend-bar" hidden></div>
+      <small id="bz-info"></small>
     </div>
   </details>
 

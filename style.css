@@ -667,16 +667,26 @@ details .body > *, .field > *, .row > * { min-width: 0; }
 #ro-table td:last-child, #ro-table th:last-child { text-align: right; }
 
 /* Écran de démarrage */
-#splash { position: fixed; inset: 0; z-index: 9999; background: radial-gradient(ellipse at 50% 40%, #16213a 0%, #0a0d14 70%); display: grid; place-items: center; transition: opacity .7s ease, visibility .7s; overflow: hidden; }
+#splash { position: fixed; inset: 0; z-index: 9999; background: radial-gradient(60% 50% at 20% 15%, rgba(79,157,255,.22), transparent 70%), radial-gradient(55% 45% at 85% 85%, rgba(52,211,153,.16), transparent 70%), radial-gradient(ellipse at 50% 40%, #131c33 0%, #070a11 75%); display: grid; place-items: center; transition: opacity .7s ease, visibility .7s; overflow: hidden; }
 #splash.out { opacity: 0; visibility: hidden; }
-#splash-cv { position: absolute; inset: 0; width: 100%; height: 100%; }
-.sp-center { position: relative; text-align: center; color: #eaf2ff; }
-.sp-logo { width: 112px; height: 112px; border-radius: 26px; box-shadow: 0 0 0 1px rgba(127,212,255,.25), 0 0 60px rgba(90,169,255,.45); animation: sp-pop .9s cubic-bezier(.2,.9,.3,1.2) both; }
-.sp-title { margin: 18px 0 4px; font: 700 44px/1 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 1px; background: linear-gradient(90deg, #7fd4ff, #7be0b6 45%, #f2c14e 75%, #ff7b72); -webkit-background-clip: text; background-clip: text; color: transparent; animation: sp-rise .9s .35s ease both; }
-.sp-tag { margin: 0; font-size: 14px; letter-spacing: 3px; text-transform: uppercase; color: #9fb4d4; animation: sp-rise .9s .6s ease both; }
+#splash-cv { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .85; }
+.sp-center { position: relative; text-align: center; color: #eef4ff; display: flex; flex-direction: column; align-items: center; padding: 28px 40px 24px; border-radius: 32px; background: radial-gradient(closest-side, rgba(7,10,17,.92) 55%, rgba(7,10,17,0)); }
+.sp-mark { position: relative; width: 120px; height: 120px; display: grid; place-items: center; }
+.sp-logo { position: relative; width: 112px; height: 112px; border-radius: 28px; box-shadow: 0 10px 40px rgba(0,0,0,.5), 0 0 70px rgba(90,169,255,.35); animation: sp-pop .9s cubic-bezier(.2,.9,.3,1.2) both; }
+.sp-ring { position: absolute; inset: 0; border-radius: 34px; border: 1.5px solid rgba(127,212,255,.5); animation: sp-pulse 2.4s ease-out .5s infinite; opacity: 0; }
+.sp-ring.r2 { animation-delay: 1.3s; }
+.sp-title { margin: 22px 0 6px; font: 300 46px/1 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 1.5px; animation: sp-rise .9s .3s ease both; }
+.sp-title b { font-weight: 800; background: linear-gradient(90deg, #7fd4ff, #34d399); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sp-title span { color: #e8eefb; }
+.sp-tag { margin: 0; font-size: 12.5px; letter-spacing: 4px; text-transform: uppercase; color: #b4c6e6; animation: sp-rise .9s .6s ease both; }
+.sp-bar { margin-top: 26px; width: 150px; height: 3px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; animation: sp-rise .9s .8s ease both; }
+.sp-bar i { display: block; height: 100%; width: 100%; border-radius: 3px; background: linear-gradient(90deg, #4f9dff, #34d399, #fbbf24); transform-origin: left; animation: sp-load 2.5s .2s cubic-bezier(.4,.1,.2,1) both; }
 @keyframes sp-pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes sp-rise { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .sp-logo, .sp-title, .sp-tag { animation: none; } }
+@keyframes sp-pulse { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.8); opacity: 0; } }
+@keyframes sp-load { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (max-width: 520px) { .sp-title { font-size: 38px; } .sp-tag { font-size: 11px; letter-spacing: 3px; } }
+@media (prefers-reduced-motion: reduce) { .sp-logo, .sp-title, .sp-tag, .sp-ring, .sp-bar, .sp-bar i { animation: none; } .sp-ring { display: none; } }
 
 /* Film cinématique : l'interface s'efface */
 body.filming #btn-present-exit { opacity: .25; }

@@ -1,5 +1,8 @@
 // Traduction espagnole de l'interface (français → es). Les entrées proviennent de la même liste que l'anglais (js/i18n.js).
 export const WORDS = {
+  "Lidar": "Lidar",
+  "View": "View",
+
   "Documentation": "Documentación",
   "Documentation complète": "Documentación completa",
   "Rechercher dans la documentation": "Buscar en la documentación",

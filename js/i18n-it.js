@@ -1,5 +1,8 @@
 // Traduction italienne de l'interface (français → it). Les entrées proviennent de la même liste que l'anglais (js/i18n.js).
 export const WORDS = {
+  "Lidar": "Lidar",
+  "View": "View",
+
   "Documentation": "Documentazione",
   "Documentation complète": "Documentazione completa",
   "Rechercher dans la documentation": "Cerca nella documentazione",

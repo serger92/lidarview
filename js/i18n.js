@@ -3,6 +3,9 @@
 // Un MutationObserver traduit aussi les textes écrits plus tard par l'application ; chaque nœud garde son texte d'origine pour revenir au français.
 
 export const EN = {
+  'Lidar': 'Lidar',
+  'View': 'View',
+
   'Documentation': 'Documentation',
   'Documentation complète': 'Full documentation',
   'Rechercher dans la documentation': 'Search the documentation',
