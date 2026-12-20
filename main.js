@@ -35,6 +35,7 @@ import { initLandscape } from './js/landscapeui.js';
 import { initStereo } from './js/stereo.js';
 import { initWelcome } from './js/welcome.js';
 import { initDoc } from './js/helpui.js';
+import { initTouch } from './js/touch.js';
 import { initSplash } from './js/splash.js';
 import { initScan } from './js/scan.js';
 import { initScanUi } from './js/scanui.js';
@@ -50,6 +51,9 @@ import { initWalk } from './js/walk.js';
 import { initLasso } from './js/lasso.js';
 import { initHist } from './js/hist.js';
 import { initPeaks } from './js/peaks.js';
+import { initToponyms } from './js/toponyms.js';
+import { initMassing } from './js/massing.js';
+import { initEarthwork } from './js/earthwork.js';
 import { initWeather } from './js/weather.js';
 import { initShortcuts } from './js/shortcuts.js';
 import { initShare } from './js/share.js';
@@ -98,6 +102,7 @@ initTerrainViz();
 initCutPlane();
 initScaleBar();
 initGmaps();
-initSplash(); initLoadingPopup(); if (innerWidth < 760) for (const id of ['places', 'maplayers']) document.getElementById(id).open = false; /* petit écran : cartes repliées */ initPrefs(); initUsage(); initTileCard(); initRecent(openTiles); registerOffline(); initCompassToggle(); initNight(); initWelcome(); initDoc(); initLumFilter(); initPhotoSelectors(); initPanelResize(); initRail(); initTooltips(); initShortcuts(); initKiosk(); initClock(); initWalk(); initSky(); initAdv3d(); initTrail(); initTrees(); initRoofs(); initTerrainX(); initLandscape(); initScan(); initScanUi(); initCinema(); initPresets(); initResume(); initShare(); initPalette(); initVTour(); initReport(); initOpenData(); initAddress(); initBuildable(); initZoneCompare(); initStereo(); initLasso(); initHist(); initPeaks(); initWeather();
+initSplash(); initLoadingPopup(); if (innerWidth < 760) for (const id of ['places', 'maplayers']) document.getElementById(id).open = false; /* petit écran : cartes repliées */ initPrefs(); initUsage(); initTileCard(); initRecent(openTiles); registerOffline(); initCompassToggle(); initNight(); initWelcome(); initDoc(); initTouch(); initLumFilter(); initPhotoSelectors(); initPanelResize(); initRail(); initTooltips(); initShortcuts(); initKiosk(); initClock(); initWalk(); initSky(); initAdv3d(); initTrail(); initTrees(); initRoofs(); initTerrainX(); initLandscape(); initScan(); initScanUi(); initCinema(); initPresets(); initResume(); initShare(); initPalette(); initVTour(); initReport(); initOpenData(); initAddress(); initBuildable(); initZoneCompare(); initStereo(); initLasso(); initHist(); initPeaks(); initWeather();
 initSettings(); // presque en dernier : applique les réglages mémorisés aux contrôles déjà branchés
+initToponyms(); initMassing(); initEarthwork();
 initI18n(); // en tout dernier : traduit l'interface construite ci-dessus, puis tout texte ajouté plus tard

@@ -5,7 +5,10 @@ import { $ } from './util.js';
 import { state, hooks } from './state.js';
 import { groundZ } from './ground.js';
 import { fmtM } from './units.js';
-import { pickPoint } from './measure.js';
+import { pickPoint, tapGuard } from './measure.js';
+import { pointHistory, undoKey } from './undo.js';
+const hist = pointHistory();
+import { takeDraw, dropDraw } from './drawlock.js';
 import { getFlightPath } from './flight.js';
 
 // Pure : échantillonne le chemin pts [{x, y}] tous les `step` m sur la grille du sol g.
@@ -85,25 +88,28 @@ function layers(k) {
   ];
 }
 
-function stopDrawing() { drawing = false; $('trail-draw').textContent = '✎ Tracer le chemin'; $('viewer').style.cursor = ''; }
+function stopDrawing() { dropDraw('trail'); drawing = false; $('trail-draw').textContent = '✎ Tracer le chemin'; $('viewer').style.cursor = ''; }
 export const getTrail = () => path.map((p) => ({ x: p.x, y: p.y }));
 export function setTrail(p) { path = p.map((q) => ({ x: q.x, y: q.y })); update(); }
-export function resetTrail() { path = []; prof = null; hover = -1; if ($('trail-draw')) { stopDrawing(); $('trail-info').textContent = ''; $('trail-table').innerHTML = ''; chart(); } }
+export function resetTrail() { hist.clear(); path = []; prof = null; hover = -1; if ($('trail-draw')) { stopDrawing(); $('trail-info').textContent = ''; $('trail-table').innerHTML = ''; chart(); } }
 
 export function initTrail() {
   hooks.layerProviders.push(layers);
-  $('trail-draw').onclick = () => { if (drawing) { stopDrawing(); return; } drawing = true; $('trail-draw').textContent = '■ Terminer le tracé'; $('viewer').style.cursor = 'crosshair'; $('trail-info').textContent = 'Clique les points du chemin sur le sol ; Retour arrière annule le dernier.'; };
+  $('trail-draw').onclick = () => { if (drawing) { stopDrawing(); return; } takeDraw('trail', stopDrawing); drawing = true; $('trail-draw').textContent = '■ Terminer le tracé'; $('viewer').style.cursor = 'crosshair'; $('trail-info').textContent = 'Clique les points du chemin sur le sol ; Retour arrière annule le dernier.'; };
   $('trail-clear').onclick = () => { resetTrail(); hooks.render(); };
   $('trail-flight').onclick = () => { const f = getFlightPath(); if (f.length < 2) { $('trail-info').textContent = 'Aucun tracé dans « Vol automatique ».'; return; } path = f.map((p) => ({ x: p.x, y: p.y })); update(); };
+  const tap = tapGuard($('viewer'));
   $('viewer').addEventListener('click', (e) => {
-    if (!drawing) return;
+    if (!tap(e) || !drawing) return; // un glissement (rotation de la vue) n'ajoute pas de point
     const p = pickPoint(e.clientX, e.clientY); if (!p) return;
     e.stopImmediatePropagation(); e.preventDefault();
-    path.push({ x: p.x, y: p.y }); update();
+    hist.added(); path.push({ x: p.x, y: p.y }); update();
   }, true);
   window.addEventListener('keydown', (e) => {
-    if (!drawing) return;
-    if (e.key === 'Backspace' && path.length) { path.pop(); update(); e.preventDefault(); }
+    if (!drawing || e.target.matches?.('input, select, textarea')) return;
+    const act = undoKey(e);
+    if (act === 'undo') { if (hist.undo(path)) update(); e.preventDefault(); }
+    else if (act === 'redo') { if (hist.redo(path)) update(); e.preventDefault(); }
     else if (e.key === 'Escape' || e.key === 'Enter') stopDrawing();
   });
   const c = $('trail-chart');

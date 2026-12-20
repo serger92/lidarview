@@ -5,9 +5,17 @@
 <title>LidarView</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f1626">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="LidarView">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script>
   // Thème appliqué avant le premier affichage pour éviter un flash
   document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';
+  performance.setResourceTimingBufferSize?.(3000); // la liste des fichiers chargés sert au cache hors ligne de la première visite
 </script>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link rel="stylesheet" href="style.css">
@@ -44,6 +52,7 @@
     <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
     <symbol id="i-printer" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 11h7"/></symbol>
+    <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></symbol>
     <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8M12 17h.01"/></symbol>
     <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
@@ -104,7 +113,7 @@
   <span id="offline-badge" class="badge" title="Pas de connexion : seuls les morceaux de dalles déjà lus sont disponibles" hidden>Hors ligne</span>
   <button id="btn-prefs" class="btn icon" title="Réglages : unités, accessibilité, hors ligne, usage"><svg class="ico"><use href="#i-gear"/></svg></button>
   <button id="btn-about" class="btn icon" title="À propos"><svg class="ico"><use href="#i-info"/></svg></button>
-  <select id="lang" class="lang-select" aria-label="Langue / Language" title="Langue / Language"><option value="fr">FR</option><option value="en">EN</option><option value="es">ES</option><option value="de">DE</option><option value="it">IT</option></select>
+  <select id="lang" class="lang-select" aria-label="Langue / Language" title="Langue / Language"><option value="fr">FR</option><option value="en">EN</option></select>
   <button id="btn-theme" class="btn icon" title="Changer de thème"><svg class="ico"><use id="theme-ico" href="#i-sun"/></svg></button>
   <div id="progress" hidden><i></i></div>
 </header>
@@ -119,6 +128,7 @@
     <button id="btn-png" class="btn icon" title="Exporter la carte en PNG"><svg class="ico"><use href="#i-camera"/></svg></button>
     <button id="btn-pdf" class="btn icon" title="Exporter la carte en PDF"><svg class="ico"><use href="#i-doc"/></svg></button>
     <button id="btn-print" class="btn icon" title="Imprimer la carte"><svg class="ico"><use href="#i-printer"/></svg></button>
+    <button id="btn-drag" class="btn icon" title="Glisser à un doigt : tourner ou déplacer la vue 3D (touche pour changer)" aria-pressed="false" hidden><svg class="ico"><use href="#i-move"/></svg></button>
     <button id="btn-shot" class="btn icon" title="Enregistrer la vue 3D en PNG (avec échelle et nord)" hidden><svg class="ico"><use href="#i-image"/></svg></button>
     <button id="btn-quarter" class="btn icon" title="Quartier : charge la dalle ouverte et ses huit voisines (3 × 3 km)" hidden><svg class="ico"><use href="#i-layers"/></svg></button>
     <button id="btn-card" class="btn icon" title="Fiche adresse : clique un point de la scène pour réunir bâtiment, relief, urbanisme, risques et ventes proches" hidden><svg class="ico"><use href="#i-pin"/></svg></button>
@@ -370,10 +380,21 @@
       </div>
       <label class="check" title="Simule une montée de l'eau à partir des plans d'eau (ou du point le plus bas)"><input id="flood-on" type="checkbox"><span>Montée des eaux</span></label>
       <div id="flood-box" hidden>
+        <label class="field" title="D'où vient l'eau : des plans d'eau (crue), du bord de la scène (mer : tout ce qui est sous le niveau et relié au bord), ou partout sous le niveau (cuvettes comprises)"><span>Source</span><select id="flood-src"><option value="water">Plans d'eau (crue)</option><option value="sea">Mer (relié au bord de la scène)</option><option value="all">Tout sous le niveau (cuvettes comprises)</option></select></label>
         <label class="field">Niveau <span class="inline"><b id="flood-label"></b></span></label>
         <input id="flood-level" type="range" min="0" max="100" step="1" value="0">
+        <div class="row flood-stepper"><button id="flood-minus" class="btn" type="button" title="Baisse le niveau d'un pas" aria-label="Baisse le niveau d'un pas">−</button><span class="inline"><input id="flood-num" type="number" step="0.5" class="text-in" title="Niveau de l'eau : altitude en mètres" aria-label="Niveau de l'eau : altitude en mètres"> m</span><button id="flood-plus" class="btn" type="button" title="Monte le niveau d'un pas" aria-label="Monte le niveau d'un pas">+</button></div>
+        <label class="field" title="Pas des boutons − et + et de l'animation"><span>Pas</span><select id="flood-step"><option value="0.1">0,1 m</option><option value="0.25">0,25 m</option><option value="0.5" selected>0,5 m</option><option value="1">1 m</option></select></label>
+        <label class="field" title="Vitesse de l'animation de la montée"><span>Vitesse</span><select id="flood-speed"><option value="slow">Lente</option><option value="normal" selected>Normale</option><option value="fast">Rapide</option></select></label>
         <button id="flood-play" class="btn" type="button" title="Fait monter l'eau de façon continue, du niveau actuel jusqu'au maximum du terrain">▶ Animer la montée</button>
+        <button id="flood-pause" class="btn" type="button" hidden>⏸ Pause</button>
+        <div id="flood-legend" class="legend-bar" title="Couleur de l'eau selon sa hauteur : clair = peu profond, foncé = profond"></div>
+        <div class="flood-scale"><small>peu profond</small><small id="flood-deep"></small></div>
         <small id="flood-info"></small>
+        <div id="flood-chart"></div>
+        <small class="flood-key"><i class="fk-a"></i>surface inondée <i class="fk-b"></i>bâtiments touchés</small>
+        <table id="flood-table" class="about-table pk-table"></table>
+        <small id="flood-note">Simulation géométrique indicative : ni débit, ni digues, ni réseau pluvial.</small>
       </div>
     </div>
   </details>
@@ -592,6 +613,28 @@
       <table id="trail-table" class="about-table"></table>
     </div>
   </details>
+  <details id="earthwork">
+    <summary>Déblai / remblai</summary>
+    <div class="body">
+      <div class="row"><button id="ew-poly" class="btn primary" type="button" title="Clique les sommets de la plateforme sur le sol ; double-clic pour fermer">✎ Tracer l'emprise</button><button id="ew-rect" class="btn" type="button" title="Rectangle aligné nord-sud, défini par deux coins opposés">▭ Rectangle</button></div>
+      <div class="row"><button id="ew-close" class="btn" type="button" hidden>Fermer le polygone</button><button id="ew-clear" class="btn" type="button">Effacer</button></div>
+      <small id="ew-info"></small>
+      <div id="ew-box" hidden>
+        <label class="field" title="Altitude réelle de la plateforme finie, entre le point bas et le point haut du sol sous l'emprise">Altitude cible <span class="inline"><input id="ew-alt" type="number" step="0.1" class="text-in" style="width:84px"> m</span></label>
+        <input id="ew-slider" type="range" min="0" max="1" step="0.05" value="0" aria-label="Altitude cible">
+        <div class="row"><button id="ew-mean" class="btn" type="button">Sol moyen</button><button id="ew-balance" class="btn" type="button" title="Cherche l'altitude où le déblai foisonné égale le remblai">Équilibrer déblai = remblai</button></div>
+        <div class="row"><button id="ew-low" class="btn" type="button">Point bas</button><button id="ew-high" class="btn" type="button">Point haut</button></div>
+        <label class="field" title="La terre extraite prend plus de place qu'en place : 1,25 pour une terre courante, 1 pour ignorer le foisonnement">Foisonnement <input id="ew-swell" type="number" min="1" max="2" step="0.05" value="1.25" class="text-in" style="width:64px;flex:0 0 64px"></label>
+        <label class="check" title="Ajoute la terre des talus qui raccordent la plateforme au terrain ; approximatif quand le talus est plus étroit qu'une maille de la grille"><input id="ew-talus" type="checkbox"><span>Compter les talus</span></label>
+        <label id="ew-slope-row" class="field" hidden>Pente des talus <select id="ew-slope"><option value="1">1 pour 1 (45°)</option><option value="1.5" selected>3 pour 2</option><option value="2">2 pour 1</option><option value="3">3 pour 1</option></select></label>
+        <label class="check"><input id="ew-show" type="checkbox" checked><span>Cellules colorées dans la scène</span></label>
+        <div class="ew-legend"><span><i style="background:linear-gradient(90deg,rgba(240,96,40,.25),rgb(240,96,40))"></i>Déblai jusqu'à <b id="ew-leg-cut"></b></span><span><i style="background:linear-gradient(90deg,rgba(50,120,240,.25),rgb(50,120,240))"></i>Remblai jusqu'à <b id="ew-leg-fill"></b></span></div>
+        <table id="ew-table" class="about-table"></table>
+        <small id="ew-note"></small>
+        <small>Estimation géométrique à partir du sol LiDAR (maille de la grille) : ne remplace pas un relevé de géomètre.</small>
+      </div>
+    </div>
+  </details>
   <details id="trees">
     <summary>Inventaire des arbres</summary>
     <div class="body">
@@ -621,10 +664,58 @@
       <button id="ro-go" class="btn primary" type="button" title="Mesure la pente, l'orientation et la surface réelle du toit de chaque bâtiment de la scène ; les emprises BD TOPO séparent les bâtiments mitoyens">Analyser les toits</button>
       <label class="check"><input id="ro-show" type="checkbox" checked><span>Toits colorés dans la scène</span></label>
       <label class="field" title="Orientation : couleur selon la direction de la pente. Exposition : vert = proche de l'idéal (plein sud, 35°)">Couleur <select id="ro-color"><option value="aspect">Orientation</option><option value="solar">Exposition solaire</option></select></label>
-      <label class="field">Trier par <select id="ro-sort"><option value="goodArea">Surface bien exposée</option><option value="roofArea">Surface de toit</option><option value="slope">Pente</option></select></label>
+      <label class="field">Trier par <select id="ro-sort"><option value="goodArea">Surface bien exposée</option><option value="roofArea">Surface de toit</option><option value="slope">Pente</option><option value="kwh">Production estimée</option></select></label>
       <small id="ro-info"></small>
       <table id="ro-table" class="about-table pk-table"></table>
+      <div id="ro-sim" class="ro-sim" hidden>
+        <div class="row ro-sim-head"><b id="ro-sim-title"></b><button id="ro-sim-close" class="btn" type="button">Fermer</button></div>
+        <label class="field" title="Part de la surface du toit couverte de panneaux">Part du toit équipée <span class="inline"><input id="ro-sim-cover" type="range" min="10" max="100" step="5" value="50"><span id="ro-sim-cover-v">50 %</span></span></label>
+        <label class="field" title="Puissance crête des panneaux par mètre carré : environ 200 à 220 W/m² pour des panneaux récents">Puissance des panneaux <span class="inline"><input id="ro-sim-wm2" type="number" min="50" max="300" step="5" value="200" class="text-in" style="width:64px"> W/m²</span></label>
+        <label class="field" title="Pertes de l'onduleur, des câbles et de la température comprises">Rendement du système <span class="inline"><input id="ro-sim-pr" type="number" min="30" max="100" step="1" value="80" class="text-in" style="width:64px"> %</span></label>
+        <label class="check" title="Ne compte que les pans recevant au moins 75 % de ce que reçoit un pan idéal"><input id="ro-sim-good" type="checkbox"><span>N'équiper que la partie bien exposée</span></label>
+        <label class="field">Prix du kWh <span class="inline"><input id="ro-sim-price" type="number" min="0" max="5" step="0.01" value="0.20" class="text-in" style="width:64px"> €/kWh</span></label>
+        <label class="field" title="Part de la production consommée sur place ; le reste est revendu">Part autoconsommée <span class="inline"><input id="ro-sim-self" type="number" min="0" max="100" step="5" value="40" class="text-in" style="width:64px"> %</span></label>
+        <label class="field">Revente du surplus <span class="inline"><input id="ro-sim-feed" type="number" min="0" max="5" step="0.01" value="0.04" class="text-in" style="width:64px"> €/kWh</span></label>
+        <table id="ro-sim-out" class="about-table"></table>
+        <b>Production mois par mois</b>
+        <div id="ro-sim-chart"></div>
+        <small id="ro-sim-note"></small>
+        <small>Les montants en euros sont un ordre de grandeur : ni coût d'installation, ni promesse de rentabilité. Repère : un foyer consomme environ 4 500 kWh d'électricité par an.</small>
+        <small>Simulation indicative : ne remplace pas une étude par un installateur.</small>
+      </div>
       <small>Exposition indicative : un pan est « bien exposé » s'il reçoit au moins 75 % de ce que recevrait un pan orienté plein sud incliné à 35°. L'ombre des voisins et des arbres n'est pas prise en compte.</small>
+      <small>Production : estimation indicative, pour la moitié de chaque toit équipée de panneaux de 200 W/m² avec un rendement de 80 %. L'ombre des voisins et des arbres y est intégrée de façon approchée (journée d'équinoxe). Ce n'est pas une étude de faisabilité.</small>
+    </div>
+  </details>
+  <details id="toponyms">
+    <summary>Noms de lieux</summary>
+    <div class="body">
+      <label class="check" title="Affiche dans la vue 3D les noms de la BD TOPO de l'IGN, posés sur le sol"><input id="tn-on" type="checkbox"><span>Afficher les noms dans la scène</span></label>
+      <div class="tn-fams">
+        <label class="check mini" title="Villages, hameaux et quartiers"><input id="tn-place" type="checkbox" checked><span>Lieux habités</span></label>
+        <label class="check mini" title="Sommets, cols, crêtes, rochers, vallons"><input id="tn-relief" type="checkbox" checked><span>Relief</span></label>
+        <label class="check mini" title="Cours d'eau, lacs, étangs, sources, cascades"><input id="tn-water" type="checkbox" checked><span>Eau</span></label>
+        <label class="check mini" title="Lieux-dits non habités : bois, champs, croix…"><input id="tn-local" type="checkbox" checked><span>Lieux-dits</span></label>
+      </div>
+      <label class="field" title="Nombre d'étiquettes : les noms les plus importants sont gardés, ceux trop proches d'un nom plus important sont écartés">Densité <select id="tn-density"><option value="low">Peu</option><option value="normal" selected>Normal</option><option value="high">Beaucoup</option></select></label>
+      <small id="tn-info"></small>
+    </div>
+  </details>
+  <details id="massing">
+    <summary>Volume de projet</summary>
+    <div class="body">
+      <div class="row"><button id="mv-draw" class="btn primary" type="button" title="Clique les sommets de l'emprise sur le nuage ; double-clic pour fermer le polygone">Dessiner l'emprise</button><button id="mv-rect" class="btn" type="button" title="Deux clics : un coin, puis le coin opposé">Rectangle</button></div>
+      <div class="row"><button id="mv-done" class="btn" type="button" hidden>Terminer</button><button id="mv-del" class="btn" type="button" hidden>Supprimer ce volume</button><button id="mv-clear" class="btn" type="button">Tout effacer</button></div>
+      <label class="field">Rectangle aligné sur <select id="mv-align"><option value="view">La vue</option><option value="north">Le nord</option></select></label>
+      <label class="field">Hauteur <span class="inline"><input id="mv-h" type="range" min="1" max="60" step="0.5" value="6"><input id="mv-hn" type="number" min="0.5" max="300" step="0.5" value="6" class="text-in" style="width:64px"> m</span></label>
+      <label class="field">Base <select id="mv-base"><option value="low">Sol le plus bas sous l'emprise</option><option value="mean">Sol moyen</option><option value="alt">Altitude saisie</option></select></label>
+      <label id="mv-alt-box" class="field" hidden>Altitude de la base <span class="inline"><input id="mv-alt" type="number" step="0.1" class="text-in" style="width:84px"> m</span></label>
+      <label class="field"><span>Couleur et opacité</span><span class="inline"><input id="mv-color" type="color" value="#ff9f43"><input id="mv-op" type="range" min="0.1" max="1" step="0.05" value="0.6" title="Opacité du volume"></span></label>
+      <label class="field" title="Ombre portée du volume sur un sol plan, à l'altitude de sa base">Ombre <select id="mv-sun"><option value="set">Date et heure de « Soleil et ombres »</option><option value="sol">Solstices à midi solaire</option><option value="off">Aucune ombre</option></select></label>
+      <small id="mv-info" role="status" aria-live="polite"></small>
+      <table id="mv-list" class="about-table pk-table"></table>
+      <table id="mv-table" class="about-table"></table>
+      <small>Esquisse indicative : ne remplace ni un permis ni une étude. Toit plat ; l'ombre est calculée sur un sol plan, sans le relief ni les obstacles, et le plancher compte un niveau tous les 3 m.</small>
     </div>
   </details>
   <details id="peaks">

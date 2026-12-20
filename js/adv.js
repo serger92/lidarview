@@ -40,20 +40,26 @@ export function heightRange(s) {
   return [s.zMin, s.zMax];
 }
 
-// Facteur d'éclairage (autour de 1) d'une surface de normale (nx, ny, nz) : lumière venant de l'azimut az (° depuis le nord) et de l'élévation el (°)
-export function lightFactor(nx, ny, nz, az, el, ambient) {
-  const a = (az * Math.PI) / 180, e = (el * Math.PI) / 180, lx = Math.sin(a) * Math.cos(e), ly = Math.cos(a) * Math.cos(e), lz = Math.sin(e);
-  const d = Math.max(0, nx * lx + ny * ly + nz * lz), ref = ambient + (1 - ambient) * Math.max(0.2, lz); // un sol plat vaut 1
-  return Math.min(1.5, (ambient + (1 - ambient) * d) / ref);
+// Direction de la lumière et référence « sol plat », constantes pour tout un rendu : azimut az (° depuis le nord), élévation el (°)
+export function lightDir(az, el, ambient) {
+  const a = (az * Math.PI) / 180, e = (el * Math.PI) / 180, lz = Math.sin(e);
+  return { lx: Math.sin(a) * Math.cos(e), ly: Math.cos(a) * Math.cos(e), lz, ambient, ref: ambient + (1 - ambient) * Math.max(0.2, lz) }; // un sol plat vaut 1
 }
+// Facteur d'éclairage (autour de 1) d'une surface de normale (nx, ny, nz) sous la lumière L = lightDir(…)
+export const litFactor = (L, nx, ny, nz) => Math.min(1.5, (L.ambient + (1 - L.ambient) * Math.max(0, nx * L.lx + ny * L.ly + nz * L.lz)) / L.ref);
+// Même calcul en un appel (lumière recalculée à chaque fois : hors des boucles par point, préférer lightDir + litFactor)
+export const lightFactor = (nx, ny, nz, az, el, ambient) => litFactor(lightDir(az, el, ambient), nx, ny, nz);
 
-// Normale unitaire [nx, ny, nz] d'une grille d'altitudes (différences centrées) ; sol plat hors grille
-export function gridNormal(d, x, y) {
+// Normale unitaire d'une grille d'altitudes (différences centrées), écrite dans out[0..2] ; sol plat hors grille
+export function gridNormalInto(d, x, y, out) {
   const cx = Math.floor(x / d.cell) + d.N, cy = Math.floor(y / d.cell) + d.N;
-  if (cx < 1 || cy < 1 || cx >= d.W - 1 || cy >= d.W - 1) return [0, 0, 1];
+  if (cx < 1 || cy < 1 || cx >= d.W - 1 || cy >= d.W - 1) { out[0] = 0; out[1] = 0; out[2] = 1; return out; }
   const k = cy * d.W + cx, dx = (d.z[k + 1] - d.z[k - 1]) / (2 * d.cell), dy = (d.z[k + d.W] - d.z[k - d.W]) / (2 * d.cell), n = Math.hypot(dx, dy, 1);
-  return [-dx / n, -dy / n, 1 / n];
+  out[0] = -dx / n; out[1] = -dy / n; out[2] = 1 / n;
+  return out;
 }
+// Normale unitaire [nx, ny, nz] (nouveau tableau à chaque appel : hors des boucles par point, préférer gridNormalInto)
+export const gridNormal = (d, x, y) => gridNormalInto(d, x, y, [0, 0, 0]);
 
 // Grille de surface fine (1,5 m) pour l'éclairage, reconstruite quand le nuage a beaucoup grandi
 let lg = null;

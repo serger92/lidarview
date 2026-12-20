@@ -30,8 +30,11 @@ const P = {
   sliders: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
   db: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
   dot: '<circle cx="12" cy="12" r="3"/>',
+  label: '<path d="M4 7V5h16v2M12 5v14M9 19h6"/>',
+  box: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+  dig: '<path d="M3 20h18"/><path d="M5 20l3-7h8l3 7"/><path d="M12 4v6M9 7l3 3 3-3"/>',
 };
-const BY_ID = { adv3d: 'sliders', opendata: 'db', trail: 'trail', trees: 'tree', roofs: 'roof', terrainx: 'scan', landscape: 'land', walk: 'foot', lasso: 'lasso', peaks: 'peak', weather: 'cloud', osm: 'route', measure: 'ruler', analyses: 'building', reliefwater: 'waves', 'stats-card': 'bars', 'tiles-card': 'grid', terrain: 'mountain', sun: 'sun', altitude: 'updown', scenes3d: 'cube', tour: 'play', flight: 'plane', cut: 'slice' };
+const BY_ID = { adv3d: 'sliders', opendata: 'db', toponyms: 'label', massing: 'box', earthwork: 'dig', trail: 'trail', trees: 'tree', roofs: 'roof', terrainx: 'scan', landscape: 'land', walk: 'foot', lasso: 'lasso', peaks: 'peak', weather: 'cloud', osm: 'route', measure: 'ruler', analyses: 'building', reliefwater: 'waves', 'stats-card': 'bars', 'tiles-card': 'grid', terrain: 'mountain', sun: 'sun', altitude: 'updown', scenes3d: 'cube', tour: 'play', flight: 'plane', cut: 'slice' };
 export const iconFor = (id, index, last) => P[BY_ID[id] || (index === 0 ? 'eye' : last ? 'list' : 'dot')];
 
 const titleOf = (d) => { const s = d.querySelector(':scope > summary').cloneNode(true); s.querySelectorAll('small').forEach((x) => x.remove()); return s.textContent.trim(); };

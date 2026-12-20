@@ -8,9 +8,10 @@ import { focusView } from './render.js';
 
 // Pure. s = nuage (pos relatives, cls, n) ; g = grille du sol. Renvoie [{ x, y, z, h, r }] : cime, hauteur au-dessus du sol, rayon de houppier.
 // Une cime est le maximum local de la hauteur de végétation (grille de `cell` m) sur un voisinage de `win` m, au moins `minH` m.
+// Scène très étendue (plusieurs dalles) : la cellule est doublée jusqu'à tenir dans 16 millions de cellules.
 export function detectTrees(s, g, { cell = 1, minH = 3, win = 2, maxN = 30000 } = {}) {
+  while ((2 * (Math.ceil(s.radius / cell) + 1)) ** 2 > 16e6) cell *= 2;
   const N = Math.ceil(s.radius / cell) + 1, W = 2 * N;
-  if (W * W > 16e6) return [];
   const top = new Float32Array(W * W).fill(-1), topZ = new Float32Array(W * W);
   for (let i = 0; i < s.n; i++) {
     const c = s.cls[i]; if (c < 3 || c > 5) continue;
@@ -53,7 +54,7 @@ export function forestTotals(list) {
   return { crownV: v, biomass: b, carbon: c };
 }
 
-let trees = [], sort = 'h';
+let trees = [], shown = [], sort = 'h'; // shown : cimes affichées en 3D (les 6000 plus hautes)
 const rows = () => [...trees].sort((a, b) => b[sort] - a[sort]).slice(0, 15);
 
 const bio = (n, area) => { const T = forestTotals(trees); return ` · volume de houppiers ${Math.round(T.crownV).toLocaleString('fr-FR')} m³ · biomasse aérienne estimée ${Math.round(T.biomass / 1000).toLocaleString('fr-FR')} t (${Math.round(T.biomass / 1000 / area)} t/ha) · carbone ${Math.round(T.carbon / 1000).toLocaleString('fr-FR')} t (ordre de grandeur)`; };
@@ -72,16 +73,21 @@ function go() {
   const s = state.store, g = state.ground;
   if (!s || !g) { $('tr-info').textContent = 'Le sol n\'est pas encore estimé : attends la fin du chargement.'; return; }
   $('tr-info').textContent = 'Calcul…';
-  setTimeout(() => { trees = detectTrees(s, g, { minH: +$('tr-minh').value }); render(); hooks.render(); }, 30);
+  const token = state.loadToken;
+  setTimeout(() => {
+    if (token !== state.loadToken || !state.store) return; // la scène a changé entre-temps
+    trees = detectTrees(s, g, { minH: +$('tr-minh').value }); shown = trees.length > 6000 ? trees.slice(0, 6000) : trees;
+    render(); hooks.render();
+  }, 30);
 }
 
 function layers(k) {
   if (!trees.length || !$('tr-show').checked) return [];
   const m = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, k, 0, 0, 0, 0, 1];
-  return [new ScatterplotLayer({ id: 'trees', data: trees.length > 6000 ? trees.slice(0, 6000) : trees, getPosition: (t) => [t.x, t.y, t.z + 0.5], getFillColor: [255, 235, 60, 200], radiusUnits: 'pixels', getRadius: 2, modelMatrix: m })];
+  return [new ScatterplotLayer({ id: 'trees', data: shown, getPosition: (t) => [t.x, t.y, t.z + 0.5], getFillColor: [255, 235, 60, 200], radiusUnits: 'pixels', getRadius: 2, modelMatrix: m })];
 }
 
-export function resetTrees() { trees = []; if ($('tr-info')) { $('tr-info').textContent = ''; $('tr-table').innerHTML = ''; } }
+export function resetTrees() { trees = []; shown = []; if ($('tr-info')) { $('tr-info').textContent = ''; $('tr-table').innerHTML = ''; } }
 export function initTrees() {
   hooks.layerProviders.push(layers);
   $('tr-go').onclick = go;

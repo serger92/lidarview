@@ -18,7 +18,7 @@ async function offlineSummary() {
   if (!('caches' in window)) return 'Le cache hors ligne n\'est pas disponible dans ce navigateur.';
   try {
     const n = async (name) => (await (await caches.open(name)).keys()).length;
-    const [app, libs, data, maps] = await Promise.all([n('app-v1'), n('libs-v1'), n('copc-v1'), n('maps-v1')]);
+    const [app, libs, data, maps] = await Promise.all([n('app-v1'), n('libs-v1'), n('copc-v2'), n('maps-v1')]);
     const ctl = navigator.serviceWorker?.controller ? 'actif' : 'pas encore actif (recharge la page)';
     return `Cache ${ctl} : ${app} fichiers de l'application, ${libs} bibliothèques, ${data} morceaux de dalles, ${maps} tuiles de fonds de carte.`;
   } catch { return 'Cache indisponible.'; }
@@ -56,7 +56,7 @@ export function initPrefs() {
   for (const id of ['pref-big', 'pref-contrast', 'pref-calm']) $(id).onchange = onA11y;
   applyA11y({ big: $('pref-big').checked, contrast: $('pref-contrast').checked, calm: $('pref-calm').checked });
   $('pref-clear-cache').onclick = async () => {
-    for (const k of ['app-v1', 'libs-v1', 'copc-v1', 'maps-v1']) await caches.delete(k).catch(() => {});
+    for (const k of ['app-v1', 'libs-v1', 'copc-v1', 'copc-v2', 'maps-v1']) await caches.delete(k).catch(() => {});
     $('offline-info').textContent = await offlineSummary();
   };
   $('pref-clear-usage').onclick = () => { resetUsage(); renderUsage(); };
@@ -70,6 +70,12 @@ export function initPrefs() {
 
 export function registerOffline() {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    navigator.serviceWorker.register('./sw.js').catch(() => { /* sans service worker, l'application fonctionne comme avant */ });
+    const first = !navigator.serviceWorker.controller; // première visite : la page s'est chargée sans passer par le service worker
+    navigator.serviceWorker.register('./sw.js').then(async () => {
+      if (!first) return;
+      // on lui confie la liste des fichiers déjà chargés, pour que l'application se rouvre hors ligne sans attendre une deuxième visite
+      const reg = await navigator.serviceWorker.ready, own = location.origin + '/';
+      reg.active?.postMessage({ type: 'precache', urls: ['./', 'manifest.webmanifest', 'worker.js', ...performance.getEntriesByType('resource').map((e) => e.name).filter((u) => u.startsWith(own) ? !/\.copc\.laz/i.test(u) : /^https:\/\/(esm\.sh|unpkg\.com)\//.test(u))] });
+    }).catch(() => { /* sans service worker, l'application fonctionne comme avant */ });
   }
 }

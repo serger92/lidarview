@@ -6,7 +6,7 @@ import { state, hooks } from './state.js';
 import { classInfo } from './util.js';
 import { sampleImage, ensurePhoto, getPhoto, rightPhoto, photoPeriod } from './ortho.js';
 import { pointShaded } from './shadow.js';
-import { getView, pointSizePx, applyExternalView, colorize } from './render.js';
+import { getView, pointSizePx, applyExternalView, colorize, controllerOptions } from './render.js';
 import maplibregl from 'maplibre-gl';
 import { toWgs, toL93 } from './geo.js';
 import { BASEMAPS, CLOUD_MODES, basemap, styleFor, isMapChoice, cloudMode } from './basemaps.js';
@@ -14,13 +14,14 @@ import { BASEMAPS, CLOUD_MODES, basemap, styleFor, isMapChoice, cloudMode } from
 let deck2 = null, on = false, colors = null, colorsFor = -1, dataCache = null;
 const isGesture = (i) => !!(i && (i.isDragging || i.isPanning || i.isRotating || i.isZooming));
 
+hooks.controllerChanged = () => deck2?.setProps({ controller: controllerOptions() }); // même mode de glissement et mêmes gestes tactiles que la vue principale
 function ensureDeck2() {
   if (deck2) return deck2;
   deck2 = new Deck({
     parent: $('viewer2'),
     views: new OrbitView({ orbitAxis: 'Z', fov: 50 }),
     initialViewState: { target: [0, 0, 0], rotationX: 55, rotationOrbit: 0, zoom: -0.4, ...getView() },
-    controller: { keyboard: false, doubleClickZoom: false },
+    controller: controllerOptions(),
     onViewStateChange: ({ viewState, interactionState }) => { if (isGesture(interactionState)) applyExternalView(viewState); }, // seuls les gestes sur cette moitié pilotent l'autre caméra
     layers: [],
   });

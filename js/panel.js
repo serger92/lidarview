@@ -2,7 +2,7 @@
 import { $, classInfo } from './util.js';
 import { state, hooks } from './state.js';
 import { stopSession } from './loader.js';
-import { ensureDeck } from './render.js';
+import { ensureDeck, releasePoints } from './render.js';
 import { map, refreshTiles } from './map.js';
 import { buildGround } from './ground.js';
 import { updateCutRange, updateAltRange } from './cut.js';
@@ -26,6 +26,9 @@ import { resetScanUi } from './scanui.js';
 import { resetCinema } from './cinema.js';
 import { resetLasso } from './lasso.js';
 import { resetPeaks } from './peaks.js';
+import { resetToponyms } from './toponyms.js';
+import { resetMassing } from './massing.js';
+import { resetEarthwork } from './earthwork.js';
 import { resetWeather } from './weather.js';
 import { resetTerrainViz } from './terrainviz.js';
 import { showNavPad3D } from './navpad3d.js';
@@ -46,8 +49,8 @@ const MAP_UI = ['search', 'btn-save', 'btn-png', 'btn-pdf', 'btn-print', 'places
 const setPanelHidden = (h) => document.body.classList.toggle('panel-hidden', h);
 const setMapUi = (on) => { for (const id of MAP_UI) $(id).hidden = !on; showNavPad3D(!on); };
 
-export function showViewer() {
-  showWelcome(false); // l'aide d'accueil n'a plus lieu d'être une fois une dalle ouverte
+// Remet à zéro tous les outils de la vue 3D (résultats, calques, animations, grilles en cache)
+function resetTools() {
   resetVectors();
   resetShadows();
   resetOrtho();
@@ -55,14 +58,20 @@ export function showViewer() {
   resetAnalyses();
   resetCutPlane();
   resetFlight();
+  resetToponyms(); resetMassing(); resetEarthwork();
   resetWalk(); resetTrail(); resetTrees(); resetRoofs(); resetTerrainX(); resetLandscape(); resetScanUi(); resetCinema(); resetOpenData(); resetBuildable(); resetZoneCompare(); resetVTour(); resetStereo(); resetLasso(); resetPeaks(); resetWeather();
   resetTerrainViz();
   clearBuilding();
   resetTour();
+}
+
+export function showViewer() {
+  showWelcome(false); // l'aide d'accueil n'a plus lieu d'être une fois une dalle ouverte
+  resetTools();
   setMapUi(false); $('coords').hidden = true; $('tileinfo').hidden = true;
   $('map').hidden = true; $('viewer').hidden = false; $('panel').hidden = false; $('btn-map').hidden = false; showMiniMap(true); $('btn-panel').hidden = false; $('btn-shot').hidden = false; $('btn-card').hidden = false; $('btn-quarter').hidden = false; $('btn-tilecard').hidden = false; $('btn-present').hidden = false; $('btn-scan').hidden = false; $('btn-film').hidden = false; $('btn-share').hidden = false; $('btn-report').hidden = false; setPanelHidden(innerWidth < 800); // petit écran : panneau replié au départ
   state.fitted = false; state.store = null; state.shown = null; state.ground = null;
-  state.hidden.clear(); $('classes').innerHTML = '';
+  state.hidden.clear(); $('classes').innerHTML = ''; classN = -1;
   $('cut-on').checked = false; $('cut-offset').value = 0;
   ensureDeck();
 }
@@ -72,6 +81,10 @@ function backToMap() {
   $('compare-on').checked = false; setCompare(false);
   showMiniMap(false); $('btn-panel').hidden = true; $('btn-shot').hidden = true; $('btn-card').hidden = true; $('btn-quarter').hidden = true; $('btn-tilecard').hidden = true; $('btn-present').hidden = true; $('btn-scan').hidden = true; $('btn-film').hidden = true; $('btn-share').hidden = true; $('btn-report').hidden = true; if (isPresenting()) setPresent(false); setPanelHidden(false);
   $('viewer').hidden = true; $('panel').hidden = true; $('btn-map').hidden = true; $('map').hidden = false; setMapUi(true);
+  // Libère le nuage : la 3D ne se rouvre que par openTiles → showViewer, qui repart de zéro (la dernière scène reste dans localStorage).
+  resetTools(); // arrête les animations et vide les grilles en cache (modèle de surface, ombres, paysage, etc.)
+  state.store = null; state.shown = null; state.ground = null; state.dsm = null;
+  releasePoints(); state.deck?.setProps({ layers: [] }); // rend les tampons de points et les tampons GPU
   map.resize(); refreshTiles();
 }
 
@@ -80,14 +93,15 @@ function onSettle(first) {
   updateCutRange();
   updateAltRange(first);
   state.ground = buildGround(state.store);
+  state.dsm = null; // le modèle de surface mis en cache (mesures, constructibilité) date du nuage précédent
   if ($('shadow-on').checked) updateShadows(true); // le nuage a changé : DSM et ombres à refaire
   if (first) applyPendingScene(); // scène enregistrée : filtres, classes masquées, visite et caméra
   if (first) loadVectors(); else { rebuildVectors(); hooks.refresh(); }
-  buildClassPanel();
+  if (state.store.n !== classN) { classN = state.store.n; buildClassPanel(); } // inutile de recompter si aucun point n'est arrivé
   if (['agl', 'slope'].includes($('color').value)) hooks.render(); // couleurs qui dépendent du sol
 }
 
-let classCounts = {};
+let classCounts = {}, classN = -1;
 function buildClassPanel() {
   const st = state.store, counts = {};
   for (let i = 0; i < st.n; i++) counts[st.cls[i]] = (counts[st.cls[i]] || 0) + 1;

@@ -28,13 +28,13 @@ export function windShelter(cg, azFrom, maxDist = 150) {
   const { W, cell, z } = cg, out = new Float32Array(W * W).fill(NaN), a = azFrom * D2R, dx = Math.sin(a), dy = Math.cos(a), R = Math.floor(maxDist / cell);
   for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
     const k = y * W + x, z0 = z[k]; if (Number.isNaN(z0)) continue;
-    let best = -Math.PI / 2, seen = false;
+    let best = -Infinity, bv = 0, br = 0; // la pente (v − z0) / r croît comme l'angle : un seul atan2 par cellule, sur l'obstacle retenu
     for (let r = 1; r <= R; r++) {
       const px = Math.round(x + dx * r), py = Math.round(y + dy * r); if (px < 0 || py < 0 || px >= W || py >= W) break;
       const v = z[py * W + px]; if (Number.isNaN(v)) continue;
-      const ang = Math.atan2(v - z0, r * cell); if (ang > best) best = ang; seen = true;
+      const t = (v - z0) / r; if (t > best) { best = t; bv = v; br = r; }
     }
-    if (seen) out[k] = best / D2R;
+    if (br) out[k] = Math.atan2(bv - z0, br * cell) / D2R;
   }
   return out;
 }

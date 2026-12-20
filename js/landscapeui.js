@@ -6,7 +6,7 @@ import { ramp, gradientCss } from './colors.js';
 import { fmtM, fmtArea } from './units.js';
 import { groundZ } from './ground.js';
 import { pointInRing } from './geom.js';
-import { pickPoint } from './measure.js';
+import { pickPoint, tapGuard } from './measure.js';
 import { focusView } from './render.js';
 import { cardinal } from './walk.js';
 import { cellLayer, allCells } from './terrainxui.js';
@@ -20,6 +20,7 @@ const CC = [[0, [235, 225, 180]], [1, [20, 100, 50]]];
 const WFS = 'https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&OUTPUTFORMAT=application/json&SRSNAME=EPSG:2154&COUNT=5000&TYPENAMES=CADASTRALPARCELS.PARCELLAIRE_EXPRESS:parcelle&PROPERTYNAME=geom,section,numero,idu,nom_com,contenance';
 const msg = (id, t) => { $(id).textContent = t; };
 const pct = (v) => `${Math.round(100 * v)} %`;
+const deg = (v) => (Number.isFinite(v) ? `${Math.round(v)}°` : '—'); // parcelle sans cellule de sol : pas de pente
 
 let cache = { key: '', cg: null, sm: null }, L = {}, parcels = null, picked = -1;
 function ensure() {
@@ -94,15 +95,16 @@ const statsOf = (p) => (p.stats ??= (() => { const { cg, sm } = ensure(); return
 function renderParcels() {
   if (!parcels) return;
   msg('pc-info', `${parcels.length} parcelles · clique l'une d'elles dans la scène pour voir ses statistiques`);
-  const key = $('pc-sort').value, top = [...parcels].filter((p) => statsOf(p).cells >= 50) // au moins 200 m² dans la scène : on écarte les fragments en bordure.sort((a, b) => (statsOf(b)[key] || 0) - (statsOf(a)[key] || 0)).slice(0, 10);
-  const val = (p) => { const s = statsOf(p); return key === 'canopy' ? pct(s.canopy) : key === 'slope' ? `${Math.round(s.slope)}°` : fmtArea(key === 'buildingArea' ? s.buildingArea : s.area); };
+  // au moins 200 m² dans la scène : on écarte les fragments en bordure
+  const key = $('pc-sort').value, top = parcels.filter((p) => statsOf(p).cells >= 50).sort((a, b) => (statsOf(b)[key] || 0) - (statsOf(a)[key] || 0)).slice(0, 10);
+  const val = (p) => { const s = statsOf(p); return key === 'canopy' ? pct(s.canopy) : key === 'slope' ? deg(s.slope) : fmtArea(key === 'buildingArea' ? s.buildingArea : s.area); };
   $('pc-table').innerHTML = top.map((p, i) => `<tr data-i="${i}"><td>${esc(p.section)} ${esc(p.numero)}</td><td>${fmtArea(statsOf(p).area)}</td><td>${val(p)}</td></tr>`).join('');
   for (const tr of $('pc-table').querySelectorAll('tr[data-i]')) tr.onclick = () => { picked = parcels.indexOf(top[+tr.dataset.i]); showCard(); const p = parcels[picked], c = p.ring[0]; focusView({ x: c[0], y: c[1], z: groundZ(state.ground, c[0], c[1]) }); hooks.refresh(); };
 }
 function showCard() {
   const p = parcels?.[picked]; if (!p) { $('pc-card').innerHTML = ''; return; }
   const s = statsOf(p), shares = Object.entries(s.share).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([t, v]) => `${SURF[t]} ${pct(v)}`).join(' · ');
-  $('pc-card').innerHTML = `<b>${esc(p.section)} ${esc(p.numero)}</b> · ${esc(p.nom_com)}<br>Surface ${fmtArea(s.area)} (cadastre ${fmtArea(p.contenance ?? s.area)})<br>Altitude ${fmtM(s.altitude + state.store.origin[2], 0)} · pente ${Math.round(s.slope)}°${s.aspect == null ? '' : ' vers ' + cardinal(s.aspect)}<br>Densité ${s.density.toFixed(1)} points/m²<br>Canopée ${pct(s.canopy)}${s.canopy ? ` (moy. ${fmtM(s.canopyMean, 0)}, max ${fmtM(s.canopyMax, 0)})` : ''} · bâti ${fmtArea(s.buildingArea)}<br>${shares}`;
+  $('pc-card').innerHTML = `<b>${esc(p.section)} ${esc(p.numero)}</b> · ${esc(p.nom_com)}<br>Surface ${fmtArea(s.area)} (cadastre ${fmtArea(p.contenance ?? s.area)})<br>Altitude ${fmtM(s.altitude + state.store.origin[2], 0)} · pente ${deg(s.slope)}${s.aspect == null ? '' : ' vers ' + cardinal(s.aspect)}<br>Densité ${s.density.toFixed(1)} points/m²<br>Canopée ${pct(s.canopy)}${s.canopy ? ` (moy. ${fmtM(s.canopyMean, 0)}, max ${fmtM(s.canopyMax, 0)})` : ''} · bâti ${fmtArea(s.buildingArea)}<br>${shares}`;
 }
 
 // ---------- Calques ----------
@@ -135,8 +137,9 @@ export function initLandscape() {
   wire('wd', computeWind, ['wd-dir', 'wd-obs']); wire('sf', computeSurf, ['sf-mode']); wire('cn', computeCanopy, ['cn-mode', 'cn-min']);
   wire('pc', () => (parcels ? renderParcels() : loadParcels()), []);
   $('pc-sort').onchange = renderParcels;
+  const tap = tapGuard($('viewer'));
   $('viewer').addEventListener('click', (e) => {
-    if (!$('pc-on').checked || !parcels) return;
+    if (!tap(e) || !$('pc-on').checked || !parcels) return; // un glissement (rotation de la vue) ne sélectionne pas de parcelle
     const p = pickPoint(e.clientX, e.clientY); if (!p) return;
     const i = parcels.findIndex((q) => pointInRing(p.x, p.y, q.ring)); if (i < 0) return;
     e.stopImmediatePropagation(); e.preventDefault(); picked = i; showCard(); hooks.refresh();

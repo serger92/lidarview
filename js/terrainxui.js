@@ -26,12 +26,16 @@ const ANOM = { pos: [235, 140, 40], neg: [40, 120, 235] };
 
 // Couche de cellules colorées : colorOf(k) renvoie [r, g, b] ou null
 export function cellLayer(id, g, cells, colorOf) {
-  const list = []; for (const k of cells) { const c = colorOf(k); if (c) list.push([k, c]); }
-  const n = list.length, pos = new Float32Array(n * 3), col = new Uint8Array(n * 4);
-  list.forEach(([k, c], o) => { pos[3 * o] = ((k % g.W) - g.N + 0.5) * g.cell; pos[3 * o + 1] = (Math.floor(k / g.W) - g.N + 0.5) * g.cell; pos[3 * o + 2] = g.z[k] + 0.1; col.set([c[0], c[1], c[2], 255], 4 * o); });
+  const max = cells.length; let pos = new Float32Array(max * 3), col = new Uint8Array(max * 4), n = 0; // écrit directement dans les tampons : pas d'objet par cellule
+  for (const k of cells) {
+    const c = colorOf(k); if (!c) continue;
+    pos[3 * n] = ((k % g.W) - g.N + 0.5) * g.cell; pos[3 * n + 1] = (Math.floor(k / g.W) - g.N + 0.5) * g.cell; pos[3 * n + 2] = g.z[k] + 0.1;
+    col[4 * n] = c[0]; col[4 * n + 1] = c[1]; col[4 * n + 2] = c[2]; col[4 * n + 3] = 255; n++;
+  }
+  if (n < max) { pos = pos.slice(0, n * 3); col = col.slice(0, n * 4); }
   return { id, cell: g.cell, data: { length: n, attributes: { getPosition: { value: pos, size: 3 }, getColor: { value: col, size: 4, normalized: true } } } };
 }
-export const allCells = (g) => { const a = []; for (let k = 0; k < g.z.length; k++) if (!Number.isNaN(g.z[k])) a.push(k); return a; };
+export const allCells = (g) => { const z = g.z; let n = 0; for (let k = 0; k < z.length; k++) if (!Number.isNaN(z[k])) n++; const a = new Int32Array(n); for (let k = 0, o = 0; k < z.length; k++) if (!Number.isNaN(z[k])) a[o++] = k; return a; };
 const gray = (v) => { const t = Math.round(255 * Math.max(0, Math.min(1, v))); return [t, t, t]; };
 
 let layerSet = {}, ar = null, lines = null, cliffs = null, twi = null;

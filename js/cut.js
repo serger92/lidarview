@@ -73,17 +73,24 @@ function showAlt() {
   $('alt-reset').hidden = !altParams().on;
 }
 
+// Regroupe les appels : fn n'est exécutée qu'une fois par image, quel que soit le nombre d'événements reçus entre-temps
+export function perFrame(fn, raf = (f) => requestAnimationFrame(f)) {
+  let pending = false;
+  return () => { if (pending) return; pending = true; raf(() => { pending = false; fn(); }); };
+}
+
 export function initCut() {
+  const later = perFrame(() => hooks.render()); // curseurs : un seul recalcul des points par image
   const onAlt = (changed) => () => {
     if (+$('alt-min').value > +$('alt-max').value) (changed === 'min' ? $('alt-max') : $('alt-min')).value = $(changed === 'min' ? 'alt-min' : 'alt-max').value;
-    showAlt(); hooks.render();
+    showAlt(); later();
   };
   $('alt-min').oninput = onAlt('min');
   $('alt-max').oninput = onAlt('max');
   $('alt-reset').onclick = () => { $('alt-min').value = $('alt-min').min; $('alt-max').value = $('alt-max').max; showAlt(); hooks.render(); };
   $('cut-on').onchange = () => hooks.render();
   for (const id of ['cut-angle', 'cut-offset', 'cut-thick']) {
-    $(id).oninput = () => { $('cut-on').checked = true; hooks.render(); };
+    $(id).oninput = () => { $('cut-on').checked = true; later(); };
   }
 }
 export { keepVeg };

@@ -1,4 +1,6 @@
 // Interactions directes avec le nuage 3D : infobulle au survol d'un point, double-clic pour tourner autour d'un point.
+import { massingDrawing } from './massing.js';
+import { earthworkDrawing } from './earthwork.js';
 import { PointCloudLayer } from 'deck.gl';
 import { $, classInfo, fmtLL } from './util.js';
 import { toWgs } from './geo.js';
@@ -102,7 +104,7 @@ export function initInteract3D() {
   let down = null;
   v.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
   v.addEventListener('pointerup', (e) => {
-    if (!down || isMeasuring() || flightDrawing() || !state.store) return;
+    if (!down || isMeasuring() || flightDrawing() || massingDrawing() || earthworkDrawing() || !state.store) return;
     const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), dt = performance.now() - down.t;
     down = null;
     if (moved > 5 || dt > 600) return;

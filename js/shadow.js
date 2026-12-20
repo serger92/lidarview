@@ -48,3 +48,28 @@ export function sunHours(dsm, suns) {
   for (const s of suns) { if (s.elevation <= 0.5) continue; const sh = shadeGrid(dsm, s.azimuth, s.elevation); for (let k = 0; k < out.length; k++) if (!sh[k]) out[k] += s.hours; }
   return out;
 }
+
+// Comme sunHours, mais sans l'ombre qu'un toit se fait à lui-même : owner (Int32Array W×W, 0 = aucun toit) numérote les cellules de chaque toit,
+// et une cellule ne peut pas être masquée par une cellule de même numéro (la perte d'orientation du pan est déjà comptée ailleurs).
+export function sunHoursOwn(dsm, suns, owner, maxDist = 1500) {
+  const { cell, W, z } = dsm, out = new Float32Array(W * W), steps = Math.floor(maxDist / cell);
+  let zmax = -Infinity;
+  for (let k = 0; k < z.length; k++) if (z[k] > zmax) zmax = z[k];
+  for (const s of suns) {
+    if (s.elevation <= 0.5) continue;
+    const az = (s.azimuth * Math.PI) / 180, dx = Math.sin(az), dy = Math.cos(az), tan = Math.tan((s.elevation * Math.PI) / 180);
+    for (let cy = 0; cy < W; cy++) for (let cx = 0; cx < W; cx++) {
+      const k = cy * W + cx, z0 = z[k], me = owner ? owner[k] : 0, reach = Math.min(steps, Math.ceil((zmax - z0) / tan / cell));
+      let lit = true;
+      for (let t = 1; t <= reach; t++) {
+        const ix = Math.round(cx + dx * t), iy = Math.round(cy + dy * t);
+        if (ix < 0 || iy < 0 || ix >= W || iy >= W) break;
+        const q = iy * W + ix;
+        if (me && owner[q] === me) continue; // même toit : faîtage ou pan opposé
+        if (z[q] > z0 + tan * t * cell + 0.3) { lit = false; break; }
+      }
+      if (lit) out[k] += s.hours;
+    }
+  }
+  return out;
+}

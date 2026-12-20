@@ -7,11 +7,14 @@ import { toWgs } from './geo.js';
 import { groundZ } from './ground.js';
 import { polygonVolumes, viewshed } from './analysis.js';
 import { buildDsm } from './shadow.js';
+import { pointHistory, undoKey } from './undo.js';
+import { takeDraw, dropDraw } from './drawlock.js';
 import { slopeStats, vegStats, lineOfSight, aspectName, roseSvg } from './zones.js';
 import { flowOf, flowPath, catchment } from './hydro.js';
 import { maxGrade } from './grade.js';
 import { fmtLen, fmtArea, fmtM, fmtSlope as fmtSlopeU } from './units.js';
 
+const hist = pointHistory(); // points retirés, pour « rétablir »
 let tool = null; // 'info' | 'dist' | 'area' | 'volume' | 'view' | 'profile' | 'slope' | 'veg' | 'los' | 'flow'
 let flow = null; // écoulement de l'eau depuis un point
 let los = null; // résultat de la ligne de vue entre deux points
@@ -33,6 +36,14 @@ const HINT = {
   flow: 'Clique un point du terrain : chemin de l\'eau vers l\'aval (bleu) et bassin versant amont (turquoise).',
   los: 'Clique deux points : on regarde du premier vers le second (œil et cible à 1,7 m du point choisi).',
 };
+
+// Clic franc : appui et relâchement presque au même endroit (≤ 5 px, 12 px au doigt) et rapprochés (≤ 600 ms) ; sinon c'est un glissement pour tourner la vue.
+// À appeler dans l'écouteur « click » de el. Un clic sans appui préalable (clavier, script) est accepté.
+export function tapGuard(el) {
+  let down = null;
+  el.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now(), tol: e.pointerType === 'touch' ? 12 : 5 }; }, true);
+  return (e) => { const d = down; down = null; return !d || (Math.hypot(e.clientX - d.x, e.clientY - d.y) <= d.tol && performance.now() - d.t <= 600); };
+}
 
 // ---------- Picking ----------
 export function pickPoint(sx, sy, radius = 8) {
@@ -366,7 +377,9 @@ function layers(k) {
 
 // ---------- Interaction ----------
 function setTool(t) {
+  hist.clear();
   tool = t === tool ? null : t;
+  if (tool) takeDraw('measure', () => { if (tool) setTool(tool); }); else dropDraw('measure'); // un seul outil de tracé à la fois
   pts = []; closed = false; profile = null; refProfile = null; vshed = null; los = null; flow = null; $('vol-ref').value = '';
   $('profile').hidden = true; $('pointinfo').hidden = true;
   document.querySelectorAll('#tools [data-tool]').forEach((b) => b.classList.toggle('active', b.dataset.tool === tool));
@@ -394,6 +407,7 @@ export function resetMeasure() {
 }
 
 function onPick(p) {
+  hist.added();
   if (tool === 'info') { pts = [p]; showInfo(p); }
   else if (tool === 'dist') pts.push(p);
   else if (isPoly()) { if (closed) { pts = []; closed = false; $('vol-ref').value = ''; } pts.push(p); }
@@ -408,7 +422,7 @@ function onPick(p) {
 export function initMeasure() {
   hooks.layerProviders.push(layers);
   document.querySelectorAll('#tools [data-tool]').forEach((b) => (b.onclick = () => setTool(b.dataset.tool)));
-  $('m-clear').onclick = () => { pts = []; closed = false; profile = null; vshed = null; los = null; flow = null; $('vol-ref').value = ''; $('profile').hidden = true; $('pointinfo').hidden = true; updateOut(); hooks.refresh(); };
+  $('m-clear').onclick = () => { hist.clear(); pts = []; closed = false; profile = null; vshed = null; los = null; flow = null; $('vol-ref').value = ''; $('profile').hidden = true; $('pointinfo').hidden = true; updateOut(); hooks.refresh(); };
   $('m-done').onclick = () => { closed = true; updateOut(); };
   $('vol-ref').oninput = () => { if (tool === 'volume' && closed) updateOut(); };
   for (const id of ['view-h', 'view-r']) $(id).onchange = () => { if (tool === 'view' && pts.length) { computeView(pts[0]); updateOut(); hooks.refresh(); } };
@@ -431,7 +445,9 @@ export function initMeasure() {
   });
   addEventListener('keydown', (e) => {
     if (!tool || e.target.matches('input, select, textarea')) return;
-    if (e.key === 'Backspace') { pts.pop(); closed = false; los = null; if (tool === 'profile') { profile = null; $('profile').hidden = true; } updateOut(); hooks.refresh(); e.preventDefault(); }
+    const act = undoKey(e);
+    if (act === 'undo') { hist.undo(pts); closed = false; los = null; if (tool === 'profile') { profile = null; $('profile').hidden = true; } updateOut(); hooks.refresh(); e.preventDefault(); }
+    else if (act === 'redo') { if (hist.redo(pts)) { if (tool === 'los' && pts.length === 2) computeLos(); if (tool === 'profile' && pts.length === 2) openProfile(); updateOut(); hooks.refresh(); } e.preventDefault(); }
     else if (e.key === 'Enter' && isPoly() && pts.length > 2) { closed = true; updateOut(); }
     else if (e.key === 'Escape') setTool(tool);
   });

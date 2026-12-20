@@ -4,6 +4,7 @@ import { $ } from './util.js';
 import { state, hooks } from './state.js';
 import { groundZ } from './ground.js';
 import { pickPoint } from './measure.js';
+import { takeDraw, dropDraw } from './drawlock.js';
 import { getView, goToView } from './render.js';
 
 const ORBIT_DEG_S = [5, 12, 25]; // lent, moyen, rapide
@@ -94,7 +95,8 @@ export function initFlight() {
   const mode = () => { $('fl-path-box').hidden = $('fl-mode').value !== 'path'; $('fl-orbit-box').hidden = $('fl-mode').value !== 'orbit'; };
   $('fl-mode').onchange = () => { stop(); mode(); };
   $('fl-go').onclick = () => (flying ? stop() : start());
-  $('fl-draw').onclick = () => { stop(); drawing = !drawing; document.body.classList.toggle('measuring', drawing); info(); hooks.refresh(); };
+  const endDraw = () => { if (!drawing) return; drawing = false; document.body.classList.remove('measuring'); info(); hooks.refresh(); };
+  $('fl-draw').onclick = () => { stop(); drawing = !drawing; if (drawing) takeDraw('flight', endDraw); else dropDraw('flight'); document.body.classList.toggle('measuring', drawing); info(); hooks.refresh(); };
   $('fl-clear').onclick = () => { stop(); path = []; drawing = false; document.body.classList.remove('measuring'); info(); hooks.refresh(); };
   // clic (sans glissement) pendant le tracé : ajoute un point du nuage ; un geste de l'utilisateur interrompt le vol
   let down = null;

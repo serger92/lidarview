@@ -21,12 +21,13 @@ async function retry(fn) {
 
 // ---------- Cache IndexedDB (clé = URL de la dalle, qui contient la date d'édition) ----------
 const DB = 'lidarhd', STORE = 'tiles', TTL = 30 * 24 * 3600 * 1000;
-const db = () => new Promise((res, rej) => {
+let dbP = null; // une seule connexion pour tout le worker ; rouverte si elle échoue ou se ferme
+const db = () => (dbP ??= new Promise((res, rej) => {
   const r = indexedDB.open(DB, 1);
   r.onupgradeneeded = () => r.result.createObjectStore(STORE);
-  r.onsuccess = () => res(r.result);
+  r.onsuccess = () => { r.result.onclose = r.result.onversionchange = () => { r.result.close(); dbP = null; }; res(r.result); };
   r.onerror = () => rej(r.error);
-});
+}).catch((e) => { dbP = null; throw e; }));
 async function cacheGet(key) {
   try {
     const d = await db();

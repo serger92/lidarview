@@ -781,3 +781,62 @@ body:has(#viewer:not([hidden])) #resume { display: none; }
   #rail { top: 70px; max-height: calc(100vh - 140px); }
   #minimap:not(.big) { top: 70px; }
 }
+
+/* Vue 3D tactile : les gestes vont à la caméra, pas au défilement ni au zoom de la page */
+#viewer, #viewer canvas { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
+/* Aide contextuelle : « ? » dans l'en-tête de chaque section */
+.sec-help { margin-left: auto; width: 20px; height: 20px; flex: none; padding: 0; border-radius: 50%; border: 1px solid var(--border); background: transparent; color: var(--muted); font: 600 12px/1 inherit; cursor: pointer; pointer-events: auto; opacity: .7; }
+.sec-help:hover, .sec-help:focus-visible { opacity: 1; color: var(--text); border-color: currentColor; }
+details > summary:has(.sec-help)::after { margin-left: 0; }
+
+/* Noms de lieux, volume de projet, montée des eaux */
+.tn-fams { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+/* Volume de projet */
+#mv-list td:last-child { text-align: right; width: 36px; }
+#mv-list .btn { padding: 1px 8px; }
+#mv-table td:first-child { width: 42%; }
+#mv-color { width: 40px; height: 26px; padding: 0; border: 1px solid var(--border); border-radius: 6px; background: none; flex: 0 0 auto; }
+/* ---------- Montée des eaux pas à pas ---------- */
+#flood-box .field { margin-top: 6px; }
+#flood-box .btn { margin-top: 6px; }
+.flood-stepper { align-items: center; flex-wrap: nowrap; margin-top: 6px; }
+.flood-stepper .btn { flex: 0 0 40px; margin-top: 0; font-size: 16px; }
+.flood-stepper .inline { flex: 1 1 auto; min-width: 0; display: flex; color: var(--muted); }
+.flood-stepper .text-in { flex: 1 1 60px; min-width: 0; text-align: right; }
+#flood-legend { margin-top: 8px; }
+.flood-scale { display: flex; justify-content: space-between; }
+#analyses .flood-scale small { margin-top: 2px; }
+#flood-chart { color: var(--accent); margin-top: 6px; }
+#flood-chart svg { display: block; width: 100%; height: auto; }
+#flood-chart:empty, #flood-chart:empty + .flood-key { display: none !important; }
+#analyses .flood-key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.flood-key i { display: inline-block; width: 14px; height: 0; border-top: 2px solid var(--accent); }
+.flood-key i.fk-b { border-top: 2px dashed #ff7a3c; margin-left: 8px; }
+#flood-table { font-size: 11px; table-layout: auto; margin: 6px 0 0; }
+#flood-table th { text-align: left; font-weight: 600; color: var(--muted); padding: 3px 4px; }
+#flood-table td { white-space: nowrap; padding: 3px 4px; }
+#flood-table td:first-child { white-space: normal; width: auto; }
+#flood-table td:last-child, #flood-table th:last-child { text-align: right; }
+#flood-table:empty { display: none; }
+#analyses #flood-note { font-style: italic; }
+
+/* Déblai / remblai */
+#earthwork input[type=range] { width: 100%; }
+.ew-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
+.ew-legend i { display: inline-block; width: 34px; height: 8px; border-radius: 4px; margin-right: 6px; }
+#ew-table td { padding: 4px 0; font-size: 12px; }
+#ew-table td:first-child { width: auto; padding-right: 8px; }
+#ew-table td:last-child { text-align: right; color: var(--text); font-weight: 600; white-space: nowrap; }
+/* Toits : fiche de simulation solaire du toit choisi */
+#ro-table tr.ro-sel td { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.ro-sim { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 10px; }
+.ro-sim[hidden] { display: none; }
+.ro-sim-head { align-items: center; justify-content: space-between; }
+.ro-sim-head .btn { flex: 0 0 auto; }
+#ro-sim-out { margin-bottom: 0; font-size: 12px; }
+#ro-sim-out td { padding: 4px 0; }
+#ro-sim-out td:first-child { width: auto; padding-right: 8px; }
+#ro-sim-out td:last-child { text-align: right; }
+#ro-sim-chart svg { display: block; width: 100%; height: auto; color: var(--text); }
+#ro-sim-chart g:hover rect + rect { opacity: .7; }

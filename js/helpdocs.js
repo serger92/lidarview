@@ -31,7 +31,9 @@ La couche « Couverture LiDAR HD » montre où les données sont publiées. Le b
 
 **Vue comparée** : écran partagé nuage | orthophoto (ou carte satellite) avec caméras synchronisées. **Avant / après** : rideau entre la photo actuelle et une photo ancienne.
 
-**Stéréo 3D** : anaglyphe rouge/cyan ou côte à côte.` },
+**Stéréo 3D** : anaglyphe rouge/cyan ou côte à côte.
+
+**Noms de lieux** : coche « Afficher les noms dans la scène » pour poser dans la vue 3D les noms de la BD TOPO de l'IGN — villages, hameaux et quartiers, sommets et cols, cours et plans d'eau, lieux-dits. Choisis les familles à montrer et la **densité** (peu, normal, beaucoup) : les noms les plus importants sont gardés, ceux qui se chevaucheraient sont écartés.` },
     { id: 'measure', title: 'Mesures et analyses', md: `Section **Mesures** du rail :
 
 - **Point** : attributs (classe, altitude, hauteur). **Distance** et **surface** : clique plusieurs points. **Profil en long** : coupe verticale le long d'une ligne, avec pente maximale.
@@ -42,7 +44,11 @@ La couche « Couverture LiDAR HD » montre où les données sont publiées. Le b
 - **Histogramme d'altitudes** : glisse sur l'histogramme pour filtrer.
 - **Statistiques de la scène** : classes, altitudes, emprise, densité.
 
-Les unités (mètres ou pieds, degrés ou pourcentage) se changent dans les **Réglages**.` },
+Les unités (mètres ou pieds, degrés ou pourcentage) se changent dans les **Réglages**.
+
+À ajouter au chapitre « Mesures et analyses » (id measure) de js/helpdocs.js, après la puce **Volume** :
+
+**Annuler / rétablir** : pendant une mesure ou un tracé de chemin, **Ctrl/Cmd + Z** (ou Retour arrière) retire le dernier point et **Ctrl/Cmd + Maj + Z** (ou Ctrl + Y) le remet.` },
     { id: 'relief', title: 'Relief fin et eau', md: `- **Courbes de niveau** (équidistance de 5 à 50 m) et **Terrain nu** (sol seul).
 - **Relief local (LRM)** : fait apparaître talus, murets et anciens chemins sous les arbres.
 - **Détections du terrain** : ombrage multidirectionnel, ouverture du ciel, anomalies, lignes électriques, parois, humidité.
@@ -51,9 +57,15 @@ Les unités (mètres ou pieds, degrés ou pourcentage) se changent dans les **R�
 - **Sommets et cols** (OpenStreetMap) avec étiquettes 3D, table d'orientation et panorama à 360°.
 - **Météo et neige** du lieu (Open-Meteo, au clic).` },
     { id: 'buildings', title: 'Bâtiments, toits et arbres', md: `- **Bâtiments** de la BD TOPO ou d'OpenStreetMap, posés sur le sol. **Bâtiments par hauteur** : colorés selon leur hauteur, avec étiquettes et filtre min/max.
-- **Toits** : pente, orientation, surface réelle et exposition solaire par bâtiment.
+- **Toits** : pente, orientation, surface réelle et exposition solaire par bâtiment, avec le **potentiel solaire** estimé en kWh par an (moitié du toit équipée, irradiation mesurée par Open-Meteo, ombre des voisins approchée). C'est une estimation indicative, pas une étude de faisabilité.
 - **Arbres** : inventaire des cimes, hauteur et houppier. **Paysage et parcelles** : exposition au vent, rugosité, types de surface, statistiques par parcelle cadastrale.
-- **Points aberrants** : les points isolés en l'air (oiseaux, drones, bruit) peuvent être repérés et masqués.` },
+- **Points aberrants** : les points isolés en l'air (oiseaux, drones, bruit) peuvent être repérés et masqués.
+
+**Volume de projet** : dessine l'emprise d'un bâtiment ou d'une extension dans la vue 3D (polygone clic par clic, ou **Rectangle** en deux clics), règle sa **hauteur** et sa base, et lis son emprise, son volume, ses altitudes et une surface de plancher indicative. Son **ombre portée** suit la date et l'heure de « Soleil et ombres » (ou les solstices à midi solaire) et indique combien de bâtiments voisins elle touche ; c'est une esquisse à toit plat sur sol plan, qui ne remplace ni un permis ni une étude.
+
+**Montée des eaux pas à pas** : niveau réglable au curseur, par les boutons − / + (pas de 0,1 à 1 m) ou par saisie directe, avec une animation pas à pas (vitesse réglable, pause). Trois sources au choix (**plans d'eau**, **mer** reliée au bord de la scène, **cuvettes comprises**), eau colorée selon sa profondeur, surface et volume approximatif, **bâtiments touchés** surlignés et listés (clic = recentrer), et courbe niveau → surface inondée et bâtiments touchés. Simulation géométrique indicative : ni débit, ni digues, ni réseau pluvial.
+
+helpdocs.js (section « Bâtiments, toits et arbres », à la suite de la puce **Toits**) :` },
     { id: 'sun', title: 'Soleil, ombres et ciel', md: `Section **Soleil et ombres** : choisis la date et l'heure légale ; les ombres portées sont calculées sur la surface du terrain et du bâti. Un bouton anime la journée. Le ciel et la brume suivent l'heure du soleil. Le **mode nuit** assombrit le ciel et atténue les points.` },
     { id: 'opendata', title: 'Données ouvertes', md: `Cette section superpose à la scène des **données publiques** ; coche une couche pour la charger autour de la zone. Chaque couche affiche un résumé, une légende et une liste cliquable.
 
@@ -84,7 +96,7 @@ L'application n'importe ni n'exporte de fichiers de données (nuages, couches) :
     { id: 'settings', title: 'Réglages et accessibilité', md: `Le bouton **Réglages** ouvre : unités (mètres ou pieds, degrés ou pourcentage), **texte plus grand**, **contraste élevé**, **animations réduites**, cache hors ligne, statistiques d'usage locales, état de l'application (version, rendu 3D, mémoire). Le thème clair ou sombre se change en haut à droite, ainsi que la **langue** (français ou anglais). Les réglages d'affichage sont conservés ; « Réglages par défaut » les efface.
 
 Les boutons ont des libellés pour les lecteurs d'écran et le focus clavier est visible.` },
-    { id: 'offline', title: 'Hors ligne et confidentialité', md: `Les morceaux de dalles déjà lus et les fonds de carte sont gardés en cache : une scène déjà ouverte se rouvre même sans réseau. Les données ouvertes demandent une connexion.
+    { id: 'offline', title: 'Hors ligne et confidentialité', md: `LidarView peut s'**installer comme une application** (menu du navigateur : « Installer » ou « Sur l'écran d'accueil ») et s'ouvre alors dans sa propre fenêtre. Sur un écran tactile, la vue 3D se pince pour zoomer et tourne à deux doigts ; un bouton du bandeau du bas bascule le glissement à un doigt entre tourner et déplacer. Les morceaux de dalles déjà lus et les fonds de carte sont gardés en cache : une scène déjà ouverte se rouvre même sans réseau. Les données ouvertes demandent une connexion.
 
 Aucun compte, aucune publicité. Tes lieux, scènes et réglages restent dans ton navigateur. Pour afficher des données, l'application contacte les services publics cités ci-dessous (IGN, data.gouv.fr, Géorisques, OpenStreetMap, Open-Meteo…) avec les coordonnées de la zone consultée.` },
     { id: 'help', title: 'Dépannage', md: `- **Rien ne s'affiche en 3D** : il faut un navigateur récent avec WebGL2 (Chrome, Edge, Firefox, Safari). Vérifie l'état du rendu dans les Réglages.
@@ -126,7 +138,9 @@ The "LiDAR HD coverage" layer shows where data is published. The **?** button re
 
 **Compare view**: split screen cloud | orthophoto (or satellite map) with synchronised cameras. **Before / after**: a curtain between the current photo and an old one.
 
-**3D stereo**: red/cyan anaglyph or side by side.` },
+**3D stereo**: red/cyan anaglyph or side by side.
+
+**Place names**: tick "Show names in the scene" to place IGN BD TOPO names in the 3D view — villages, hamlets and neighbourhoods, summits and passes, rivers and lakes, localities. Choose which families to show and the **density** (few, normal, many): the most important names are kept and those that would overlap are dropped.` },
     { id: 'measure', title: 'Measures and analyses', md: `**Measurements** section of the rail:
 
 - **Point**: attributes (class, altitude, height). **Distance** and **area**: click several points. **Profile**: vertical section along a line, with maximum slope.
@@ -137,7 +151,11 @@ The "LiDAR HD coverage" layer shows where data is published. The **?** button re
 - **Altitude histogram**: drag on the histogram to filter.
 - **Scene statistics**: classes, altitudes, extent, density.
 
-Units (metres or feet, degrees or percent) are changed in **Settings**.` },
+Units (metres or feet, degrees or percent) are changed in **Settings**.
+
+To add to the "Measures and analyses" chapter (id measure) of js/helpdocs.js, after the **Volume** bullet:
+
+**Undo / redo**: while measuring or drawing a path, **Ctrl/Cmd + Z** (or Backspace) removes the last point and **Ctrl/Cmd + Shift + Z** (or Ctrl + Y) puts it back.` },
     { id: 'relief', title: 'Fine relief and water', md: `- **Contour lines** (5 to 50 m interval) and **Bare terrain** (ground only).
 - **Local relief (LRM)**: reveals banks, small walls and old paths under trees.
 - **Terrain detections**: multi-directional hillshade, sky openness, anomalies, power lines, rock faces, moisture.
@@ -146,9 +164,15 @@ Units (metres or feet, degrees or percent) are changed in **Settings**.` },
 - **Peaks and passes** (OpenStreetMap) with 3D labels, orientation table and 360° panorama.
 - **Weather and snow** for the place (Open-Meteo, on click).` },
     { id: 'buildings', title: 'Buildings, roofs and trees', md: `- **Buildings** from BD TOPO or OpenStreetMap, placed on the ground. **Buildings by height**: coloured by height, with labels and a min/max filter.
-- **Roofs**: slope, aspect, real surface and solar exposure per building.
+- **Roofs**: slope, aspect, real surface and solar exposure per building, with the estimated **solar potential** in kWh per year (half of the roof fitted, irradiation measured by Open-Meteo, approximate shade from neighbours). It is an indicative estimate, not a feasibility study.
 - **Trees**: crown inventory, height and crown size. **Landscape and parcels**: wind exposure, roughness, surface types, statistics per cadastral parcel.
-- **Outliers**: isolated points in the air (birds, drones, noise) can be detected and hidden.` },
+- **Outliers**: isolated points in the air (birds, drones, noise) can be detected and hidden.
+
+**Project massing**: draw the footprint of a building or an extension in the 3D view (a polygon click by click, or a two-click **Rectangle**), set its **height** and base, and read its footprint, volume, elevations and an indicative floor area. Its **cast shadow** follows the date and time from “Sun and shadows” (or the solstices at solar noon) and tells how many neighbouring buildings it reaches; this is a flat-roof sketch on flat ground and replaces neither a building permit nor a study.
+
+**Step-by-step rising water**: set the level with the slider, the − / + buttons (steps of 0.1 to 1 m) or by typing it, and play a stepped animation (adjustable speed, pause). Choose among three sources (**water bodies**, **sea** connected to the scene edge, **hollows included**); the water is coloured by depth, with flooded area and approximate volume, **buildings reached** highlighted and listed (click to recentre), and a level → flooded area and buildings reached curve. Indicative geometric simulation: no flow, no levees, no storm drains.
+
+helpdocs.js (English section, after the **Roofs** bullet):` },
     { id: 'sun', title: 'Sun, shadows and sky', md: `**Sun and shadows** section: choose the date and legal time; cast shadows are computed on the terrain and building surface. A button animates the day. The sky and haze follow the sun's time. **Night mode** darkens the sky and dims the points.` },
     { id: 'opendata', title: 'Open data', md: `This section overlays **public data** on the scene; tick a layer to load it around the area. Each layer shows a summary, a legend and a clickable list.
 
@@ -179,7 +203,7 @@ The application neither imports nor exports data files (clouds, layers): only im
     { id: 'settings', title: 'Settings and accessibility', md: `The **Settings** button opens: units (metres or feet, degrees or percent), **larger text**, **high contrast**, **reduced motion**, offline cache, local usage statistics, application status (version, 3D rendering, memory). The light or dark theme is switched at the top right, as is the **language** (French or English). Display settings are kept; "Default settings" clears them.
 
 Buttons have labels for screen readers and keyboard focus is visible.` },
-    { id: 'offline', title: 'Offline and privacy', md: `Tile chunks already read and base-map images are cached: a scene already opened reopens even without a network. Open data needs a connection.
+    { id: 'offline', title: 'Offline and privacy', md: `LidarView can be **installed as an app** (browser menu: "Install" or "Add to Home Screen") and then opens in its own window. On a touch screen, pinch the 3D view to zoom and rotate it with two fingers; a button in the bottom bar switches one-finger drag between rotating and moving. Tile chunks already read and base-map images are cached: a scene already opened reopens even without a network. Open data needs a connection.
 
 No account, no advertising. Your places, scenes and settings stay in your browser. To show data, the application contacts the public services named below (IGN, data.gouv.fr, Géorisques, OpenStreetMap, Open-Meteo…) with the coordinates of the area you are viewing.` },
     { id: 'help', title: 'Troubleshooting', md: `- **Nothing shows in 3D**: you need a recent browser with WebGL2 (Chrome, Edge, Firefox, Safari). Check the rendering status in Settings.

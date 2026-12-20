@@ -129,13 +129,19 @@ js/
   scan.js, scanext.js, scanui.js  balayage LiDAR : le nuage se révèle depuis le centre avec un front lumineux (bouton ou touche L, automatique à l'ouverture d'une dalle)
   landscape.js    paysage (calcul) : exposition au vent, rugosité et types de surface, canopée, statistiques par parcelle
   landscapeui.js  paysage et parcelles (interface, parcelles cadastrales IGN)
-  roofs.js        toits : pente, orientation, surface réelle et exposition solaire par bâtiment
+  roofs.js        toits : pente, orientation, surface réelle, exposition et potentiel solaire (kWh/an) par bâtiment
+  solarcore.js    calculs solaires purs : irradiation, part reçue, ombrage, production, simulation d'un toit, répartition mensuelle
+  toponyms.js, toponymscore.js   noms de lieux de la BD TOPO en étiquettes dans la scène 3D
+  massing.js, massingcore.js     volume de projet : emprise dessinée, hauteur, ombre portée
+  earthwork.js, earthworkcore.js déblai / remblai d'une plateforme : volumes, foisonnement, talus, équilibre
+  floodcore.js    montée des eaux : sources (plans d'eau, mer, cuvettes), profondeur, courbe niveau → surface
+  undo.js         annuler / rétablir le dernier point d'une mesure ou d'un tracé
+  touch.js        écran tactile : bouton tourner / déplacer de la vue 3D
   sky.js          ciel et brume selon l'heure du soleil
   stereo.js       stéréo 3D : anaglyphe rouge/cyan ou côte à côte
   loadstats.js    débit, volume et temps restant pendant le chargement
   status.js       état de l'application (version, rendu 3D, mémoire, stockage) dans les Réglages
   kiosk.js        mode kiosque : ?kiosk=0942-6538 ouvre la dalle sans interface, avec orbite lente (Échap pour sortir)
-  i18n-es.js, i18n-de.js, i18n-it.js   traductions espagnole, allemande et italienne (chargées à la demande)
   night.js        mode nuit de la vue 3D (ciel sombre, points atténués)
   units.js        unités d'affichage : mètres / pieds, degrés / pourcentage (mémorisées)
   prefs.js        dialogue Réglages : unités, texte plus grand, contraste élevé, animations réduites, cache hors ligne, usage
@@ -161,9 +167,9 @@ Le curseur de la souris est une flèche partout (barre de saisie dans les champs
 
 ## Tests
 
-`sw.js` (à la racine) est un service worker : l'application et ses bibliothèques s'ouvrent sans réseau, et les morceaux de dalles déjà lus sont gardés (jusqu'à 4000 entrées, les plus anciennes sont retirées d'abord). Rien n'est exporté : c'est le cache du navigateur, qu'on peut vider dans Réglages. Les unités s'appliquent aux mesures, à l'échelle et à la fiche ; certains textes secondaires (par exemple l'info-bulle des courbes de niveau) restent en mètres. Les Réglages offrent aussi trois thèmes (sombre, clair, carte papier) et trois tailles du dock. L'écran des téléphones est géré par une mise en page adaptée (en-tête sur deux lignes, cartes repliées).
+`manifest.webmanifest` et `icons/` rendent l'application installable. `sw.js` (à la racine) est un service worker : l'application et ses bibliothèques s'ouvrent sans réseau, et les morceaux de dalles déjà lus sont gardés (jusqu'à 4000 entrées, les plus anciennes sont retirées d'abord). Rien n'est exporté : c'est le cache du navigateur, qu'on peut vider dans Réglages. Les unités s'appliquent aux mesures, à l'échelle et à la fiche ; certains textes secondaires (par exemple l'info-bulle des courbes de niveau) restent en mètres. Les Réglages offrent aussi trois thèmes (sombre, clair, carte papier) et trois tailles du dock. L'écran des téléphones est géré par une mise en page adaptée (en-tête sur deux lignes, cartes repliées).
 
-Avec le serveur lancé : <http://localhost:8766/tests/> (118 tests). Ils couvrent le planificateur de chargement (budget, convergence, régression sur l'éviction),
+Avec le serveur lancé : <http://localhost:8766/tests/> (177 tests). Ils couvrent le planificateur de chargement (budget, convergence, régression sur l'éviction),
 la grille du sol et la pente, les courbes de niveau, la sélection de bâtiment (connexité et emprise), le soleil (solstices, heure légale) et les ombres, les volumes, la visibilité, l'échantillonnage de l'orthophoto, la géométrie (Lambert-93), les mesures, la fusion incrémentale (avec un test de
 performance), les lieux, les scènes, la recherche et les pavés. Ce qui touche à WebGL et au réseau est vérifié à la main dans le navigateur.
 

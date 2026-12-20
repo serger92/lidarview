@@ -5,8 +5,8 @@ import { state, hooks } from './state.js';
 import { toWgs } from './geo.js';
 import { groundZ, slopeAt } from './ground.js';
 import { ramp, gradientCss } from './colors.js';
-import { adv, rampOf, heightRange, lightFactor, gridNormal, lightGrid, stretchZ, advSig } from './adv.js';
-import { visibleMask, cutParams, altParams, vegKeep } from './cut.js';
+import { adv, rampOf, heightRange, lightDir, litFactor, gridNormalInto, lightGrid, stretchZ, advSig } from './adv.js';
+import { visibleMask, cutParams, altParams, vegKeep, perFrame } from './cut.js';
 import { newBuffers, appendVisible, canAppend } from './pointbuild.js';
 import { pointShaded } from './shadow.js';
 import { sampleImage, ensurePhoto, getPhoto, leftPhoto, lumRange, applyLumFilter } from './ortho.js';
@@ -19,7 +19,16 @@ const zScaleMatrix = (k) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, k, 0, 0, 0, 0, 1];
 const fitZoom = (r) => Math.log2(Math.min(innerWidth, innerHeight) / (2.4 * r));
 
 // Options du contrôleur de caméra (inertie et vitesse du zoom réglables dans les options avancées)
-export const controllerOptions = () => ({ keyboard: false, doubleClickZoom: false, inertia: adv.inertia > 0 ? adv.inertia : false, scrollZoom: { speed: adv.zoomSpeed, smooth: adv.inertia > 0 } });
+// Tactile : pincement = zoom (touchZoom), deux doigts = rotation (touchRotate, ancien nom de multiTouchDrag: 'rotate' dans deck.gl 9.4 : les deux sont donnés) ; un doigt = dragMode
+let dragMode = 'rotate'; // 'rotate' | 'pan' : effet du glissement à un doigt (ou du bouton gauche de la souris)
+export const controllerOptions = () => ({ keyboard: false, doubleClickZoom: false, inertia: adv.inertia > 0 ? adv.inertia : false, scrollZoom: { speed: adv.zoomSpeed, smooth: adv.inertia > 0 }, touchZoom: true, touchRotate: true, multiTouchDrag: 'rotate', dragMode });
+export const getDragMode = () => dragMode;
+// Change le mode de glissement ; le contrôleur n'est pas réactivé s'il a été coupé volontairement (marche : walk.js met controller à false et relira ces options en sortant)
+export function setDragMode(mode) {
+  dragMode = mode === 'pan' ? 'pan' : 'rotate';
+  if (state.deck && state.deck.props.controller) state.deck.setProps({ controller: controllerOptions() });
+  hooks.controllerChanged?.(); // vue comparée
+}
 
 // Vue orbitale : champ de vision, projection et plans de coupe (marche : plans fixés par setDepthRange ; sinon coupe avant/arrière des options avancées)
 let walkDepth = {};
@@ -159,25 +168,42 @@ const rampFor = (mode) => rampOf(mode, isSafePalette());
 export const afterRender = []; // appelées juste après chaque image dessinée (le tampon du canvas est alors valide) : enregistrement du film
 // Maquette d'architecte : bâtiments crème, sol sable, végétation douce, eau pâle ; la lumière et le relief EDL font le reste
 const MAQUETTE = { 2: [208, 194, 166], 6: [250, 247, 240], 9: [150, 190, 218], 3: [168, 196, 140], 4: [146, 184, 126], 5: [124, 168, 112], 17: [226, 222, 214], other: [226, 222, 214] };
-export function colorize(s, mode, out, i, j, g) {
+// Constantes d'un rendu pour colorize, calculées une fois et non par point : mode effectif, rampe, bornes d'altitude, photo et filtre de luminosité
+export function colorContext(s, mode, g) {
   if ((mode === 'agl' || mode === 'slope') && !g) mode = 'height'; // le sol n'est connu qu'une fois la vue complète
-  if (mode === 'maquette') {
-    const c = MAQUETTE[s.cls[i]] || MAQUETTE.other; out[j] = c[0]; out[j + 1] = c[1]; out[j + 2] = c[2];
-  } else if (mode === 'class') {
-    const c = classInfo(s.cls[i])[1]; out[j] = c[0]; out[j + 1] = c[1]; out[j + 2] = c[2];
-  } else if (mode === 'rgb' && s.hasRgb) {
+  const c = { kind: mode, stops: null, lo: 0, span: 1, photo: null, lumLo: 0, lumHi: 1 };
+  if (mode === 'maquette' || mode === 'class' || mode === 'intensity' || (mode === 'rgb' && s.hasRgb)) return c;
+  if (mode === 'ortho' && (c.photo = getPhoto(leftPhoto()))) { const r = lumRange(); c.lumLo = r[0]; c.lumHi = r[1]; return c; }
+  if (mode === 'agl' || mode === 'slope') { c.stops = rampFor(mode).stops; return c; }
+  const [lo, hi] = heightRange(s);
+  c.kind = 'height'; c.stops = rampFor('height').stops; c.lo = lo; c.span = hi - lo || 1;
+  return c;
+}
+// Appels successifs sans contexte dans une même tâche (compare.js) : le contexte est partagé, puis oublié à la fin de la tâche
+let burst = null;
+function burstContext(s, mode, g) {
+  if (!burst || burst.s !== s || burst.mode !== mode || burst.g !== g) { burst = { s, mode, g, c: colorContext(s, mode, g) }; queueMicrotask(() => { burst = null; }); }
+  return burst.c;
+}
+export function colorize(s, mode, out, i, j, g, c = burstContext(s, mode, g)) {
+  const kind = c.kind;
+  if (kind === 'maquette') {
+    const q = MAQUETTE[s.cls[i]] || MAQUETTE.other; out[j] = q[0]; out[j + 1] = q[1]; out[j + 2] = q[2];
+  } else if (kind === 'class') {
+    const q = classInfo(s.cls[i])[1]; out[j] = q[0]; out[j + 1] = q[1]; out[j + 2] = q[2];
+  } else if (kind === 'rgb') {
     out[j] = s.rgb[3 * i]; out[j + 1] = s.rgb[3 * i + 1]; out[j + 2] = s.rgb[3 * i + 2];
-  } else if (mode === 'intensity') {
+  } else if (kind === 'intensity') {
     const v = Math.sqrt(s.inten[i] / s.maxInten) * 255; out[j] = out[j + 1] = out[j + 2] = v;
-  } else if (mode === 'ortho' && getPhoto(leftPhoto())) {
-    if (!sampleImage(getPhoto(leftPhoto()), s.pos[3 * i] + s.origin[0], s.pos[3 * i + 1] + s.origin[1], out, j)) { const c = classInfo(s.cls[i])[1]; out[j] = c[0]; out[j + 1] = c[1]; out[j + 2] = c[2]; } // hors de l'image : couleur de classe
-    else { const [lo, hi] = lumRange(); applyLumFilter(out, j, lo, hi); }
-  } else if (mode === 'agl') {
-    ramp(rampFor('agl').stops, s.pos[3 * i + 2] - groundZ(g, s.pos[3 * i], s.pos[3 * i + 1]), out, j);
-  } else if (mode === 'slope') {
-    ramp(rampFor('slope').stops, slopeAt(g, s.pos[3 * i], s.pos[3 * i + 1]), out, j);
+  } else if (kind === 'ortho') {
+    if (!sampleImage(c.photo, s.pos[3 * i] + s.origin[0], s.pos[3 * i + 1] + s.origin[1], out, j)) { const q = classInfo(s.cls[i])[1]; out[j] = q[0]; out[j + 1] = q[1]; out[j + 2] = q[2]; } // hors de l'image : couleur de classe
+    else applyLumFilter(out, j, c.lumLo, c.lumHi);
+  } else if (kind === 'agl') {
+    ramp(c.stops, s.pos[3 * i + 2] - groundZ(g, s.pos[3 * i], s.pos[3 * i + 1]), out, j);
+  } else if (kind === 'slope') {
+    ramp(c.stops, slopeAt(g, s.pos[3 * i], s.pos[3 * i + 1]), out, j);
   } else {
-    { const [lo, hi] = heightRange(s); ramp(rampFor('height').stops, (s.pos[3 * i + 2] - lo) / (hi - lo || 1), out, j); }
+    ramp(c.stops, (s.pos[3 * i + 2] - c.lo) / c.span, out, j);
   }
 }
 
@@ -198,6 +224,8 @@ function updateLegend() {
 let buf = null; // tampons de points affichés (voir pointbuild.js)
 let pointData = null; // { data, m, version } : même objet tant que les points ne changent pas (pas de ré-upload GPU)
 let version = 0;
+// Retour à la carte : rend les tampons de points (ils référencent les positions du nuage)
+export function releasePoints() { buf = null; pointData = null; }
 
 // Signature de tout ce qui détermine quels points sont affichés et de quelle couleur (hors ajout de points)
 const ids = new WeakMap(); let nextId = 1;
@@ -218,9 +246,10 @@ function buildPointData() {
   const mask = visibleMask(s, from);
   const sh = state.shadow;
   const m0 = buf.m, lg = adv.light ? lightGrid(s, g) : null;
+  const ctx = colorContext(s, mode, g), L = lg && lightDir(adv.lightAz, adv.lightEl, adv.ambient), n = [0, 0, 1]; // constantes du rendu : rien n'est alloué par point
   buf = appendVisible(buf, s, mask, (i, out, j) => {
-    colorize(s, mode, out, i, j, g);
-    if (lg) { const n = gridNormal(lg, s.pos[3 * i], s.pos[3 * i + 1]), f = lightFactor(n[0], n[1], n[2], adv.lightAz, adv.lightEl, adv.ambient); out[j] = Math.min(255, out[j] * f); out[j + 1] = Math.min(255, out[j + 1] * f); out[j + 2] = Math.min(255, out[j + 2] * f); }
+    colorize(s, mode, out, i, j, g, ctx);
+    if (lg) { gridNormalInto(lg, s.pos[3 * i], s.pos[3 * i + 1], n); const f = litFactor(L, n[0], n[1], n[2]); out[j] = Math.min(255, out[j] * f); out[j + 1] = Math.min(255, out[j + 1] * f); out[j + 2] = Math.min(255, out[j + 2] * f); }
     if (sh && pointShaded(sh, s.pos[3 * i], s.pos[3 * i + 1], s.pos[3 * i + 2])) { out[j] *= 0.42; out[j + 1] *= 0.45; out[j + 2] *= 0.55; } // ombre : plus sombre, légèrement bleutée
   });
   if (g && (adv.vegZ !== 1 || adv.bldZ !== 1)) { // étirement vertical par classe : la hauteur au-dessus du sol est multipliée
@@ -315,7 +344,8 @@ export function initRender() {
   hooks.fit = fitOnce;
   $('viewer').addEventListener('pointermove', hover3d);
   for (const id of ['color']) $(id).oninput = render;
-  for (const id of ['size', 'size-auto', 'zscale']) $(id).oninput = refreshLayers;
+  const later = perFrame(refreshLayers); // curseurs : une seule mise à jour des calques par image
+  for (const id of ['size', 'size-auto', 'zscale']) $(id).oninput = later;
   $('size-auto').onchange = refreshLayers;
   $('zscale').addEventListener('input', () => schedulePlan(300));
   for (const id of ['budget', 'detail']) $(id).onchange = () => schedulePlan(0);

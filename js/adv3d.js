@@ -42,8 +42,9 @@ export const toneFilter = () => `brightness(${adv.bright}) contrast(${adv.contra
 function applyTone() {
   const cv = state.deck?.canvas; if (!cv) return;
   const f = toneFilter(), plain = adv.bright === 1 && adv.contrast === 1 && adv.sat === 1 && adv.gamma === 1;
-  if (f === lastTone) return;
-  lastTone = f;
+  const key = f + adv.gamma; // l'exposant du gamma n'apparaît pas dans le filtre CSS
+  if (key === lastTone) return;
+  lastTone = key;
   for (const c of toneSvg.querySelectorAll('feFuncR,feFuncG,feFuncB')) c.setAttribute('exponent', adv.gamma);
   cv.style.filter = plain ? '' : f;
 }
