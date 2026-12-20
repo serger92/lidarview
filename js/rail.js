@@ -1,0 +1,72 @@
+// Rail d'icônes à gauche de la vue 3D : une icône par section du panneau, qui s'ouvre comme un tiroir. Re-cliquer l'icône active referme le tiroir.
+import { $ } from './util.js';
+
+const KEY = 'rail-sec';
+const P = {
+  eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  route: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6"/>',
+  ruler: '<rect x="2" y="8" width="20" height="8" rx="1" transform="rotate(-30 12 12)"/><path d="M8 12l1.5 2.5M12 10l1.5 2.5M16 8l1.5 2.5"/>',
+  building: '<path d="M4 21V4h10v17M14 9h6v12M8 8h2M8 12h2M8 16h2M3 21h18"/>',
+  waves: '<path d="M2 8c3 0 3 2 5 2s2-2 5-2 3 2 5 2 2-2 5-2M2 15c3 0 3 2 5 2s2-2 5-2 3 2 5 2 2-2 5-2"/>',
+  bars: '<path d="M5 21V11M12 21V4M19 21v-7"/>',
+  grid: '<rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/>',
+  mountain: '<path d="M2 20l7-12 4 6 3-4 6 10z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+  updown: '<path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5"/>',
+  cube: '<path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>',
+  play: '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>',
+  plane: '<path d="M2 12l20-8-8 20-3-9z"/>',
+  slice: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 12h18" stroke-dasharray="3 2"/>',
+  list: '<path d="M4 6h16M4 12h16M4 18h10"/>',
+  foot: '<path d="M8 3c-2 0-3 3-3 6s1 4 3 4 3-1 3-4-1-6-3-6zM16 11c-2 0-3 3-3 6s1 4 3 4 3-1 3-4-1-6-3-6z"/>',
+  lasso: '<path d="M12 4c-5 0-9 2-9 5s4 5 9 5 9-2 9-5-4-5-9-5z"/><path d="M8 14c0 3 1 5 3 6"/>',
+  peak: '<path d="M2 21l8-14 4 7 3-4 5 11z"/><path d="M10 7V2l4 1.5-4 1.5"/>',
+  cloud: '<path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1 0 9z"/>',
+  trail: '<path d="M3 19c4 0 3-6 7-6s3 6 7 6 2-10 4-14"/><circle cx="3" cy="19" r="1.5"/><circle cx="21" cy="5" r="1.5"/>',
+  scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M4 14l4-4 3 3 4-5 5 6"/>',
+  land: '<path d="M3 18l5-7 4 5 3-4 6 6z"/><path d="M4 8h4M14 6h6M16 9h4"/>',
+  roof: '<path d="M3 12l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/>',
+  tree: '<path d="M12 22v-5"/><path d="M12 17c-4 0-6-3-5-6-1-3 1-7 5-9 4 2 6 6 5 9 1 3-1 6-5 6z"/>',
+  sliders: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  db: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+  dot: '<circle cx="12" cy="12" r="3"/>',
+};
+const BY_ID = { adv3d: 'sliders', opendata: 'db', trail: 'trail', trees: 'tree', roofs: 'roof', terrainx: 'scan', landscape: 'land', walk: 'foot', lasso: 'lasso', peaks: 'peak', weather: 'cloud', osm: 'route', measure: 'ruler', analyses: 'building', reliefwater: 'waves', 'stats-card': 'bars', 'tiles-card': 'grid', terrain: 'mountain', sun: 'sun', altitude: 'updown', scenes3d: 'cube', tour: 'play', flight: 'plane', cut: 'slice' };
+export const iconFor = (id, index, last) => P[BY_ID[id] || (index === 0 ? 'eye' : last ? 'list' : 'dot')];
+
+const titleOf = (d) => { const s = d.querySelector(':scope > summary').cloneNode(true); s.querySelectorAll('small').forEach((x) => x.remove()); return s.textContent.trim(); };
+
+export function initRail() {
+  const panel = $('panel'), secs = [...panel.querySelectorAll(':scope > details')];
+  if (!panel || !secs.length) return;
+  const rail = document.createElement('nav');
+  rail.id = 'rail'; rail.className = 'glass'; rail.setAttribute('aria-label', 'Sections'); rail.hidden = panel.hidden;
+  panel.before(rail);
+  let cur = 0;
+  try { cur = Math.min(secs.length - 1, Math.max(0, +localStorage.getItem(KEY) || 0)); } catch { /* ignore */ }
+  const btns = secs.map((d, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'rail-btn';
+    b.innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconFor(d.id, i, i === secs.length - 1)}</svg>`;
+    const label = () => { const t = titleOf(d); b.title = t; b.setAttribute('aria-label', t); };
+    label(); b.onmouseenter = label; b.onfocus = label;
+    b.onclick = () => {
+      const closed = document.body.classList.contains('panel-hidden');
+      if (i === cur && !closed) { document.body.classList.add('panel-hidden'); return; }
+      document.body.classList.remove('panel-hidden'); show(i);
+    };
+    new MutationObserver(() => { b.hidden = d.hidden; }).observe(d, { attributes: true, attributeFilter: ['hidden'] });
+    b.hidden = d.hidden;
+    rail.append(b);
+    return b;
+  });
+  function show(i) {
+    cur = i; try { localStorage.setItem(KEY, String(i)); } catch { /* ignore */ }
+    secs.forEach((d, k) => { d.classList.toggle('cur', k === i); if (k === i) d.open = true; });
+    btns.forEach((b, k) => { b.classList.toggle('active', k === i); b.setAttribute('aria-pressed', String(k === i)); });
+    panel.scrollTop = 0;
+  }
+  panel.classList.add('railmode');
+  show(cur);
+  new MutationObserver(() => { rail.hidden = panel.hidden; }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+}

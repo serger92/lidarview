@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>LidarView</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script>
+  // Thème appliqué avant le premier affichage pour éviter un flash
+  document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';
+</script>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "maplibre-gl": "https://esm.sh/maplibre-gl@4.7.1",
+  "deck.gl": "https://esm.sh/deck.gl@9.4.2",
+  "copc": "https://esm.sh/copc@0.0.9",
+  "laz-perf": "https://esm.sh/laz-perf@0.0.7",
+  "proj4": "https://esm.sh/proj4@2.12.1"
+} }
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+    <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M3 15h18M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 17l-5-5-9 8"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 11h7"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8M12 17h.01"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+  </defs>
+</svg>
+
+<div id="map"></div>
+<div id="viewer" tabindex="0" role="application" aria-label="Vue 3D du nuage de points : flèches pour tourner, + et - pour zoomer" hidden></div>
+<button id="btn-present-exit" class="btn glass" hidden title="Quitter le mode présentation (Échap)">Quitter la présentation</button>
+<aside id="addr-card" class="glass" role="dialog" aria-label="Fiche adresse" hidden><header><b id="addr-title"></b><button id="addr-close" class="btn icon" aria-label="Fermer">×</button></header><ul id="addr-rows" aria-live="polite"></ul><small>Données ouvertes indicatives : ne remplacent ni un certificat d'urbanisme ni un avis réglementaire.</small></aside>
+<div id="loadpop" class="glass" role="status" aria-live="polite" hidden>
+  <div class="lp-head"><span class="lp-spin" aria-hidden="true"></span><b>Chargement du nuage LiDAR HD…</b><button id="loadpop-close" class="btn icon" type="button" title="Masquer" aria-label="Masquer">✕</button></div>
+  <p>Les cartes LiDAR HD sont lourdes (des dizaines de millions de points) : le chargement peut prendre de quelques secondes à une minute selon ta connexion. Tu peux déjà déplacer la caméra, la vue s'affine au fur et à mesure.</p>
+  <div class="lp-track"><i id="loadpop-bar"></i></div>
+  <div id="loadpop-info" class="lp-info"></div>
+  <label class="check"><input id="loadpop-never" type="checkbox"><span>Ne plus afficher ce message</span></label>
+</div>
+<div id="doc" class="glass" role="dialog" aria-label="Documentation" hidden>
+  <div class="lp-head"><b>Documentation</b><input id="doc-q" type="search" placeholder="Rechercher dans la documentation" aria-label="Rechercher dans la documentation"><button id="doc-close" class="btn icon" title="Fermer" aria-label="Fermer">✕</button></div>
+  <div class="doc-cols"><nav id="doc-toc" aria-label="Sommaire"></nav><div id="doc-body"></div></div>
+</div>
+<div id="welcome" class="glass" role="dialog" aria-live="polite" hidden>
+  <div class="lp-head"><b>Par où commencer ?</b><button id="welcome-close" class="btn icon" title="Masquer" aria-label="Masquer">✕</button></div>
+  <ol>
+    <li>Zoome sur la carte (niveau 13 ou plus) : les dalles LiDAR HD apparaissent en quadrillage bleu.</li>
+    <li>Clique une dalle (Maj + clic pour en choisir plusieurs) : le nuage de points s'ouvre en 3D.</li>
+    <li>Explore : colore par classe, altitude ou photo aérienne, mesure, coupe, compare deux époques, puis enregistre une capture PNG.</li>
+  </ol>
+  <label class="check"><input id="welcome-never" type="checkbox"><span>Ne plus afficher ce message</span></label>
+</div>
+<div id="viewer2"><div id="cmpmap"></div><small id="cmp-attrib"></small></div>
+<div id="cmp-split" title="Glisser pour déplacer la séparation (double-clic : au milieu)"><i>‹›</i></div>
+<span id="cmp-tag-a" class="cmp-tag">Nuage</span><span id="cmp-tag-b" class="cmp-tag">Orthophoto IGN</span>
+
+<div id="splash" aria-hidden="true">
+  <canvas id="splash-cv"></canvas>
+  <div class="sp-center">
+    <img class="sp-logo" src="favicon.svg" alt="">
+    <h1 class="sp-title">LidarView</h1>
+    <p class="sp-tag">Le relief de la France en 3D</p>
+  </div>
+</div>
+<div id="resume" class="glass" hidden><span id="resume-t"></span><button id="resume-go" class="btn primary" type="button">Reprendre</button><button id="resume-no" class="btn icon" type="button" title="Ignorer" aria-label="Ignorer">✕</button></div>
+<div id="film-cap" hidden><b id="film-cap-t"></b><span id="film-cap-s"></span></div>
+<header id="bar" class="glass">
+  <div class="brand"><span class="logo"></span>LidarView</div>
+  <button id="btn-panel" class="btn icon" title="Afficher / masquer le panneau" hidden><svg class="ico"><use href="#i-panel"/></svg></button>
+  <button id="btn-map" class="btn" hidden><svg class="ico"><use href="#i-back"/></svg>Carte</button>
+  <div id="search">
+    <svg class="ico"><use href="#i-search"/></svg>
+    <input id="q" type="search" placeholder="Rechercher un lieu, une adresse…" autocomplete="off" spellcheck="false" aria-label="Rechercher un lieu">
+    <button id="btn-locate" type="button" title="Ma position"><svg class="ico"><use href="#i-locate"/></svg></button>
+    <div id="results" hidden></div>
+  </div>
+  <span id="status" role="status" aria-live="polite">Zoome sur la carte (≥ 13) puis clique une dalle.</span>
+  <time id="clock" aria-live="off"></time>
+  <span id="offline-badge" class="badge" title="Pas de connexion : seuls les morceaux de dalles déjà lus sont disponibles" hidden>Hors ligne</span>
+  <button id="btn-prefs" class="btn icon" title="Réglages : unités, accessibilité, hors ligne, usage"><svg class="ico"><use href="#i-gear"/></svg></button>
+  <button id="btn-about" class="btn icon" title="À propos"><svg class="ico"><use href="#i-info"/></svg></button>
+  <select id="lang" class="lang-select" aria-label="Langue / Language" title="Langue / Language"><option value="fr">FR</option><option value="en">EN</option><option value="es">ES</option><option value="de">DE</option><option value="it">IT</option></select>
+  <button id="btn-theme" class="btn icon" title="Changer de thème"><svg class="ico"><use id="theme-ico" href="#i-sun"/></svg></button>
+  <div id="progress" hidden><i></i></div>
+</header>
+
+<div id="report" hidden></div>
+
+<div id="palette" class="glass" hidden><input id="palette-in" type="search" placeholder="Que veux-tu faire ?  (Ctrl + K)" autocomplete="off" aria-label="Palette de commandes"><ul id="palette-list"></ul></div>
+
+<nav id="dock" class="glass" aria-label="Outils">
+    <button id="btn-save" class="btn icon" title="Enregistrer cet emplacement"><svg class="ico"><use href="#i-star"/></svg></button>
+    <button id="btn-gmaps" class="btn icon" title="Google Maps : clique ensuite un point (carte ou nuage 3D) pour l'ouvrir dans Google Maps (Échap pour annuler)" aria-pressed="false"><svg class="ico"><use href="#i-pin"/></svg></button>
+    <button id="btn-png" class="btn icon" title="Exporter la carte en PNG"><svg class="ico"><use href="#i-camera"/></svg></button>
+    <button id="btn-pdf" class="btn icon" title="Exporter la carte en PDF"><svg class="ico"><use href="#i-doc"/></svg></button>
+    <button id="btn-print" class="btn icon" title="Imprimer la carte"><svg class="ico"><use href="#i-printer"/></svg></button>
+    <button id="btn-shot" class="btn icon" title="Enregistrer la vue 3D en PNG (avec échelle et nord)" hidden><svg class="ico"><use href="#i-image"/></svg></button>
+    <button id="btn-quarter" class="btn icon" title="Quartier : charge la dalle ouverte et ses huit voisines (3 × 3 km)" hidden><svg class="ico"><use href="#i-layers"/></svg></button>
+    <button id="btn-card" class="btn icon" title="Fiche adresse : clique un point de la scène pour réunir bâtiment, relief, urbanisme, risques et ventes proches" hidden><svg class="ico"><use href="#i-pin"/></svg></button>
+    <button id="btn-report" class="btn icon" title="Rapport imprimable de la zone : vue 3D, statistiques et analyses déjà calculées (enregistrable en PDF depuis la fenêtre d'impression)" hidden><svg class="ico"><use href="#i-doc"/></svg></button>
+    <button id="btn-share" class="btn icon" title="Copier un lien de partage : rouvre exactement cette vue (dalles, caméra, réglages, tracés)" hidden><svg class="ico"><use href="#i-link"/></svg></button>
+    <button id="btn-film" class="btn icon" title="Film cinématique : plan-séquence automatique (Échap pour arrêter)" hidden><svg class="ico"><use href="#i-film"/></svg></button>
+    <button id="btn-scan" class="btn icon" title="Balayage LiDAR : rejoue l'animation de révélation du nuage de points (touche L)" hidden><svg class="ico"><use href="#i-scan"/></svg></button>
+    <button id="btn-present" class="btn icon" title="Mode présentation : plein écran, sans panneaux (Échap pour quitter)" hidden><svg class="ico"><use href="#i-expand"/></svg></button>
+    <button id="btn-compass" class="btn icon" title="Masquer / afficher la boussole" aria-pressed="true"><svg class="ico"><use href="#i-compass"/></svg></button>
+    <button id="btn-doc" class="btn icon" title="Documentation complète"><svg class="ico"><use href="#i-book"/></svg></button>
+    <button id="btn-help" class="btn icon" title="Aide : par où commencer ?"><svg class="ico"><use href="#i-help"/></svg></button>
+    <button id="btn-tilecard" class="btn icon" title="Fiche de la dalle : points, densité, altitudes, date, source IGN" hidden><svg class="ico"><use href="#i-doc"/></svg></button>
+</nav>
+
+<details id="maplayers" class="glass card" open>
+  <summary><svg class="ico"><use href="#i-layers"/></svg>Couches</summary>
+  <div class="body">
+    <select id="base">
+      <option value="ortho">Orthophoto IGN</option>
+      <option value="plan">Plan IGN</option>
+      <option value="osm">OpenStreetMap</option>
+      <optgroup label="Photos aériennes anciennes">
+        <option value="h2016">Photos aériennes 2016-2020</option>
+        <option value="h2011">Photos aériennes 2011-2015</option>
+        <option value="h2006">Photos aériennes 2006-2010</option>
+        <option value="h2000">Photos aériennes 2000-2005</option>
+        <option value="h1980">Photos aériennes 1980-1995</option>
+        <option value="h1965">Photos aériennes 1965-1980</option>
+        <option value="h1950">Photos aériennes 1950-1965</option>
+      </optgroup>
+    </select>
+    <div class="sep"></div>
+    <label class="check" title="Clique sur plusieurs dalles pour les charger ensemble (ou Maj + clic)"><input id="multi" type="checkbox"><span>Sélection multiple de dalles</span></label>
+    <div class="row">
+      <button id="sel-view" class="btn" hidden>Toute la vue</button>
+      <button id="sel-clear" class="btn" hidden>Effacer</button>
+    </div>
+    <button id="sel-load" class="btn primary" hidden>Charger</button>
+    <div class="sep"></div>
+    <label class="check" title="Ombrage du MNT LiDAR HD : visible seulement là où les données sont publiées"><input type="checkbox" data-layer="lidar" checked><span>Couverture LiDAR HD</span></label>
+    <label class="check"><input type="checkbox" data-layer="cadastre"><span>Cadastre</span></label>
+    <label class="check"><input type="checkbox" data-layer="roads"><span>Routes &amp; chemins (IGN)</span></label>
+    <label class="check"><input type="checkbox" data-layer="rail"><span>Voies ferrées</span></label>
+    <label class="check"><input type="checkbox" data-layer="hydro"><span>Hydrographie</span></label>
+    <label class="check"><input type="checkbox" data-layer="names"><span>Toponymes</span></label>
+  </div>
+</details>
+
+<details id="places" class="glass card" open>
+  <summary><svg class="ico"><use href="#i-star"/></svg>Lieux enregistrés <small id="places-count"></small></summary>
+  <div class="body">
+    <form id="place-form" hidden>
+      <input id="place-name" type="text" maxlength="80" placeholder="Nom du lieu" autocomplete="off" aria-label="Nom du lieu">
+      <div class="row">
+        <button class="btn primary" type="submit">Enregistrer</button>
+        <button class="btn" type="button" id="place-cancel">Annuler</button>
+      </div>
+    </form>
+    <button id="place-add" class="btn" type="button"><svg class="ico"><use href="#i-star"/></svg>Enregistrer cet emplacement</button>
+    <div id="place-list"></div>
+    <div class="sep"></div>
+    <small>Scènes 3D enregistrées</small>
+    <div class="scene-list"></div>
+    <small id="recent-title" hidden>Dernières dalles ouvertes</small>
+    <div id="recent-list" class="scene-list"></div>
+  </div>
+</details>
+
+<div id="tileinfo" class="glass" hidden></div>
+
+<button id="coords" class="glass" title="Cliquer pour copier" hidden>
+  <svg class="ico"><use href="#i-copy"/></svg><span id="coords-text"></span>
+</button>
+
+<aside id="panel" class="glass" hidden>
+  <details open>
+    <summary>Affichage</summary>
+    <div class="body">
+      <label class="field">Couleur
+        <select id="color">
+          <option value="class">Classification</option>
+          <option value="maquette">Maquette</option>
+          <option value="height">Altitude</option>
+          <option value="agl">Hauteur au-dessus du sol</option>
+          <option value="slope">Pente du terrain</option>
+          <option value="rgb">RVB (couleurs du LiDAR)</option>
+          <option value="ortho">Orthophoto IGN</option>
+          <option value="intensity">Intensité</option>
+        </select>
+      </label>
+      <label id="photo-left-row" class="row" title="Campagne de photos aériennes IGN qui colore le nuage (les photos anciennes sont en noir et blanc et ne couvrent pas toujours la zone)" hidden><span>Photo</span><select id="photo-left"></select></label>
+      <label id="photo-year-row" class="row" title="Remonte le temps : fait défiler les campagnes de photos aériennes sur le nuage 3D" hidden><span>Époque</span><input id="photo-year" type="range" min="0" max="7" step="1" value="0"><b id="photo-year-v"></b></label>
+      <div id="lum-row" class="lum" hidden title="Ne garde que les points dont la photo a cette luminosité : isole l'ombre (bas), la végétation sombre ou les surfaces claires (haut) ; les autres sont assombris">
+        <small>Luminosité de la photo</small>
+        <label class="inline">Min <input id="lum-lo" type="range" min="0" max="100" step="1" value="0"><span id="lum-lo-v">0 %</span></label>
+        <label class="inline">Max <input id="lum-hi" type="range" min="0" max="100" step="1" value="100"><span id="lum-hi-v">100 %</span></label>
+      </div>
+      <div id="legend" hidden>
+        <div class="alt-head"><small id="legend-title"></small></div>
+        <div id="legend-bar"></div>
+        <div class="alt-head"><small id="legend-lo"></small><small id="legend-hi"></small></div>
+      </div>
+      <label class="field" title="Texte ajouté en haut de l'image enregistrée, avec la légende des couleurs"><span>Titre de l'image</span><input id="shot-title" class="text-in" maxlength="60" placeholder="facultatif"></label>
+      <label class="check" title="Le ciel et la brume prennent les couleurs de l'heure réglée dans « Soleil et ombres » : bleu le jour, orangé à l'aube et au crépuscule, sombre la nuit"><input id="sky-sun" type="checkbox"><span>Ciel selon l'heure du soleil</span></label>
+      <label class="field" title="Deux images décalées pour voir le relief en 3D : anaglyphe (lunettes rouge/cyan) ou côte à côte"><span>Stéréo 3D</span><select id="stereo-mode"><option value="off">Désactivée</option><option value="anaglyph">Anaglyphe rouge/cyan</option><option value="sbs">Côte à côte</option></select></label>
+      <label id="stereo-row" class="field" title="Écart entre les deux yeux : plus il est grand, plus le relief est accentué" hidden>Écart <input id="stereo-gap" type="range" min="0.5" max="4" step="0.25" value="1.5"></label>
+      <label class="check" title="Ciel sombre et points atténués : ambiance de nuit"><input id="night-on" type="checkbox"><span>Mode nuit</span></label>
+      <label class="check" title="Écran partagé : nuage à gauche, même nuage coloré par l'orthophoto IGN à droite ; les deux caméras sont synchronisées"><input id="compare-on" type="checkbox"><span>Vue comparée</span></label>
+      <button id="compare-beforeafter" class="btn" title="Active la vue comparée en rideau : photo actuelle à gauche, photo aérienne 1950-1965 à droite, sur le même relief">Avant / après (rideau)</button>
+      <label id="compare-right-row" class="row" title="Ce qui s'affiche dans la moitié droite de la vue comparée" hidden><span>À droite</span><select id="compare-right"></select></label>
+      <label id="photo-right-row" class="row" title="Campagne de photos aériennes IGN qui colore le nuage à droite : compare deux époques sur le même relief" hidden><span>Photo à droite</span><select id="photo-right"></select></label>
+      <label id="compare-curtain-row" class="check" title="Superpose les deux vues sur toute la largeur : la séparation découvre l'autre version comme un rideau" hidden><input id="compare-curtain" type="checkbox"><span>Rideau (vues superposées)</span></label>
+      <label class="field">Taille <span class="inline"><label class="check mini" title="Taille adaptée à la densité de points visibles"><input id="size-auto" type="checkbox" checked><span>auto</span></label><input id="size" type="range" min="1" max="8" step="0.5" value="2"></span></label>
+      <label class="field" title="Eye-Dome Lighting : assombrit les bords pour faire ressortir le relief"><label class="check mini"><input id="edl-on" type="checkbox" checked><span>Relief EDL</span></label><input id="edl-strength" type="range" min="0.1" max="2" step="0.05" value="0.5"></label>
+      <label class="field" title="Brume de profondeur : les points lointains se fondent dans l'horizon">Brume <input id="fog" type="range" min="0" max="1" step="0.05" value="0.3"></label>
+      <label class="field" title="Estompe la végétation pour voir le sol et les bâtiments dessous : 100 % garde tous les points, 0 % les retire">Végétation <input id="veg-keep" type="range" min="0" max="1" step="0.05" value="1"></label>
+      <label class="field">Relief ×<input id="zscale" type="range" min="1" max="5" step="0.25" value="1"></label>
+      <label class="field" title="Plus le détail est élevé, plus les nœuds sont affinés (et plus il y a de points)">Détail <input id="detail" type="range" min="1" max="5" step="1" value="4"></label>
+      <label class="field">Budget points
+        <select id="budget">
+          <option value="500000">0,5 M</option>
+          <option value="2000000" selected>2 M</option>
+          <option value="6000000">6 M</option>
+          <option value="15000000">15 M</option>
+        </select>
+      </label>
+      <button id="settings-reset" class="btn" type="button" title="Efface les réglages mémorisés et recharge la page">Réglages par défaut</button>
+    </div>
+  </details>
+
+  <details id="adv3d">
+    <summary>Options avancées 3D</summary>
+    <div class="body">
+      <b class="adv-h">Préréglages</b>
+      <div class="row"><select id="preset" title="Un rendu complet en un clic : couleur, lumière, relief, brume, fond et classes affichées"></select><button id="preset-go" class="btn" type="button">Appliquer</button></div>
+      <b class="adv-h">Caméra</b>
+      <label class="field" title="Petit : téléobjectif ; grand : grand angle"><span>Champ de vision</span><span class="inline"><output id="a3-fov-v"></output><input id="a3-fov" type="range" min="20" max="100" step="1" value="50"></span></label>
+      <div class="row"><button id="a3-v-side" class="btn" type="button">Vue de côté</button><button id="a3-v-iso" class="btn" type="button">Isométrique</button></div>
+      <label class="check"><input id="a3-lock-tilt" type="checkbox"><span>Verrouiller l'inclinaison</span></label>
+      <label class="check"><input id="a3-lock-rot" type="checkbox"><span>Verrouiller la rotation</span></label>
+      <label class="field" title="Durée du glissement après le geste (0 = aucune)"><span>Inertie</span><span class="inline"><output id="a3-inertia-v"></output><input id="a3-inertia" type="range" min="0" max="1000" step="50" value="0"></span></label>
+      <label class="field"><span>Vitesse du zoom</span><span class="inline"><output id="a3-zoomspeed-v"></output><input id="a3-zoomspeed" type="range" min="0.002" max="0.03" step="0.002" value="0.01"></span></label>
+      <label class="field"><span>Sensibilité de rotation</span><span class="inline"><output id="a3-rotsens-v"></output><input id="a3-rotsens" type="range" min="0.2" max="3" step="0.1" value="1"></span></label>
+      <label class="field" title="Profondeur de champ : flou devant et derrière le plan net"><span>Flou de profondeur</span><span class="inline"><output id="a3-dof-v"></output><input id="a3-dof" type="range" min="0" max="12" step="0.5" value="0"></span></label>
+      <label class="field" title="Distance du plan net, en fraction de la distance à la cible"><span>Plan net</span><span class="inline"><output id="a3-dof-focus-v"></output><input id="a3-dof-focus" type="range" min="0.3" max="3" step="0.1" value="1"></span></label>
+      <b class="adv-h">Points</b>
+      <label class="field"><span>Forme</span><select id="a3-shape"><option value="round">Ronds</option><option value="square">Carrés</option></select></label>
+      <label class="field"><span>Taille</span><select id="a3-sizemode"><option value="screen">Constante (écran)</option><option value="world">Perspective (mètres)</option></select></label>
+      <label class="field"><span>Taille en mètres</span><span class="inline"><output id="a3-sizem-v"></output><input id="a3-sizem" type="range" min="0.05" max="1.5" step="0.05" value="0.3"></span></label>
+      <label class="field" title="Rayon de l'ombrage de profondeur (la force se règle avec « Relief EDL »)"><span>Rayon EDL</span><span class="inline"><output id="a3-edlr-v"></output><input id="a3-edlr" type="range" min="0.5" max="4" step="0.1" value="1.4"></span></label>
+      <b class="adv-h">Éclairage et couleurs</b>
+      <label class="check" title="Ombrage calculé d'après la surface locale du nuage"><input id="a3-light" type="checkbox"><span>Éclairage par normales</span></label>
+      <label class="field"><span>Direction de la lumière</span><span class="inline"><output id="a3-light-az-v"></output><input id="a3-light-az" type="range" min="0" max="360" step="5" value="315"></span></label>
+      <label class="field"><span>Hauteur de la lumière</span><span class="inline"><output id="a3-light-el-v"></output><input id="a3-light-el" type="range" min="5" max="85" step="5" value="45"></span></label>
+      <label class="field"><span>Lumière ambiante</span><span class="inline"><output id="a3-ambient-v"></output><input id="a3-ambient" type="range" min="0" max="1" step="0.05" value="0.45"></span></label>
+      <label class="field"><span>Luminosité</span><span class="inline"><output id="a3-bright-v"></output><input id="a3-bright" type="range" min="0.5" max="1.5" step="0.05" value="1"></span></label>
+      <label class="field"><span>Contraste</span><span class="inline"><output id="a3-contrast-v"></output><input id="a3-contrast" type="range" min="0.5" max="1.8" step="0.05" value="1"></span></label>
+      <label class="field"><span>Saturation</span><span class="inline"><output id="a3-sat-v"></output><input id="a3-sat" type="range" min="0" max="2" step="0.05" value="1"></span></label>
+      <label class="field" title="Gamma : plus petit éclaircit les tons moyens, plus grand les assombrit"><span>Courbe de tons</span><span class="inline"><output id="a3-gamma-v"></output><input id="a3-gamma" type="range" min="0.5" max="2" step="0.05" value="1"></span></label>
+      <label class="field"><span>Rampe de couleurs</span><select id="a3-ramp"><option value="default">Par défaut</option><option value="turbo">Turbo</option><option value="viridis">Viridis</option><option value="magma">Magma</option><option value="gray">Gris</option></select></label>
+      <label class="check" title="Fixe les altitudes (m) des extrémités de la rampe « Altitude »"><input id="a3-alt-on" type="checkbox"><span>Bornes d'altitude manuelles</span></label>
+      <div class="row"><input id="a3-alt-lo" class="text-in" type="number" step="1" placeholder="min"><input id="a3-alt-hi" class="text-in" type="number" step="1" placeholder="max"></div>
+      <b class="adv-h">Filtres</b>
+      <label class="check" title="Masque les points dont l'altitude est absurde (jusqu'à ±21 000 km dans certains fichiers) et recale les échelles de couleur et la vue"><input id="a3-outliers" type="checkbox" checked><span>Masquer les points aberrants</span></label>
+      <small id="a3-outliers-info"></small>
+      <label class="check" title="Masque les points seuls dans l'air (oiseaux, drones, bruit) : un point non-sol sans aucun voisin proche. Calculé quand le chargement est terminé."><input id="a3-iso" type="checkbox"><span>Masquer les points isolés</span></label>
+      <small id="a3-iso-info"></small>
+      <label class="check"><input id="a3-int-on" type="checkbox"><span>Filtrer par intensité</span></label>
+      <label class="field"><span>Intensité min (%)</span><span class="inline"><output id="a3-int-lo-v"></output><input id="a3-int-lo" type="range" min="0" max="100" step="1" value="0"></span></label>
+      <label class="field"><span>Intensité max (%)</span><span class="inline"><output id="a3-int-hi-v"></output><input id="a3-int-hi" type="range" min="0" max="100" step="1" value="100"></span></label>
+      <label class="field"><span>Retours</span><select id="a3-ret"><option value="all">Tous</option><option value="first">Premiers retours</option><option value="last">Derniers retours</option><option value="single">Retour unique</option><option value="multi">Retours multiples</option></select></label>
+      <label class="field"><span>Angle de balayage max (°)</span><span class="inline"><output id="a3-ang-v"></output><input id="a3-ang" type="range" min="5" max="90" step="1" value="90"></span></label>
+      <b class="adv-h">Scène</b>
+      <label class="field" title="Retire ce qui est plus proche que cette part de la distance à la cible"><span>Coupe avant</span><span class="inline"><output id="a3-near-v"></output><input id="a3-near" type="range" min="0" max="0.95" step="0.01" value="0"></span></label>
+      <label class="field" title="Retire ce qui est plus loin que ce multiple de la distance à la cible (0 = aucune)"><span>Coupe arrière</span><span class="inline"><output id="a3-far-v"></output><input id="a3-far" type="range" min="0" max="8" step="0.1" value="0"></span></label>
+      <label class="field" title="Exagère la hauteur de la végétation seule"><span>Végétation ×</span><span class="inline"><output id="a3-vegz-v"></output><input id="a3-vegz" type="range" min="0.5" max="3" step="0.1" value="1"></span></label>
+      <label class="field" title="Exagère la hauteur des bâtiments seuls"><span>Bâtiments ×</span><span class="inline"><output id="a3-bldz-v"></output><input id="a3-bldz" type="range" min="0.5" max="3" step="0.1" value="1"></span></label>
+      <label class="check"><input id="a3-grid" type="checkbox"><span>Grille Lambert-93</span></label>
+      <label class="check"><input id="a3-box" type="checkbox"><span>Boîte englobante avec cotes</span></label>
+      <label class="check"><input id="a3-axes" type="checkbox"><span>Axes</span></label>
+      <label class="field"><span>Fond</span><select id="a3-bg"><option value="gradient">Dégradé du thème</option><option value="solid">Couleur unie</option><option value="transparent">Transparent</option></select></label>
+      <label class="field"><span>Couleur du fond</span><input id="a3-bgcolor" type="color" value="#101820"></label>
+      <b class="adv-h">Performance et capture</b>
+      <label class="check" title="Pendant le mouvement, seule une part des points est dessinée"><input id="a3-quality" type="checkbox"><span>Mode qualité / vitesse</span></label>
+      <label class="field"><span>Part des points en mouvement</span><span class="inline"><output id="a3-qfrac-v"></output><input id="a3-qfrac" type="range" min="0.1" max="0.8" step="0.05" value="0.3"></span></label>
+      <label class="check"><input id="a3-fps" type="checkbox"><span>Compteur d'images par seconde</span></label>
+      <label class="field"><span>Résolution de la capture</span><select id="a3-shot-scale"><option value="1">Normale</option><option value="2">×2</option><option value="4">×4</option></select></label>
+      <label class="check"><input id="a3-shot-transp" type="checkbox"><span>Capture à fond transparent</span></label>
+      <small id="a3-fps-info"></small>
+      <button id="a3-reset" class="btn" type="button">Réinitialiser ces options</button>
+    </div>
+  </details>
+
+  <details id="osm" open>
+    <summary>Tracés en 3D</summary>
+    <div class="body">
+      <select id="vec-source">
+        <option value="ign">IGN BD TOPO</option>
+        <option value="osm">OpenStreetMap</option>
+      </select>
+      <label class="check"><input id="osm-roads" type="checkbox" checked><span>Routes &amp; chemins</span></label>
+      <label class="check"><input id="osm-water" type="checkbox" checked><span>Cours d'eau</span></label>
+      <label class="check"><input id="osm-rail" type="checkbox" checked><span>Voies ferrées</span></label>
+      <label class="check" title="Volumes 3D d'après la hauteur BD TOPO (chargés à la demande)"><input id="osm-buildings" type="checkbox"><span>Bâtiments (BD TOPO)</span></label>
+      <small id="osm-status"></small>
+    </div>
+  </details>
+
+  <details id="measure" open>
+    <summary>Mesures</summary>
+    <div class="body">
+      <div class="seg" id="tools">
+        <button class="btn" data-tool="info" title="Attributs d'un point">Point</button>
+        <button class="btn" data-tool="dist" title="Distance (3D, plan, dénivelé)">Distance</button>
+        <button class="btn" data-tool="area" title="Surface d'un polygone">Surface</button>
+        <button class="btn" data-tool="profile" title="Profil en long le long d'une ligne">Profil</button>
+        <button class="btn" data-tool="volume" title="Volumes de terrain dans un polygone (déblai, remblai)">Volume</button>
+        <button class="btn" data-tool="view" title="Surfaces visibles depuis un point">Visibilité</button>
+        <button class="btn" data-tool="slope" title="Pente moyenne, orientation et dénivelé d'une zone dessinée">Pente zone</button>
+        <button class="btn" data-tool="veg" title="Couverture, hauteur et arbre le plus haut d'une zone dessinée">Végétation</button>
+        <button class="btn" data-tool="flow" title="Où va l'eau d'un point, et d'où vient-elle (bassin versant)">Écoulement</button>
+        <button class="btn" data-tool="los" title="Ligne de vue entre deux points : voit-on de l'un à l'autre ?">Ligne vue</button>
+      </div>
+      <div id="vol-box" class="field" hidden>Altitude de référence <span class="inline"><input id="vol-ref" type="number" step="0.5" class="text-in" style="width:84px"> m</span></div>
+      <div id="view-box" hidden>
+        <label class="field">Hauteur de l'œil <span class="inline"><input id="view-h" type="number" min="0" max="100" step="0.1" value="1.7" class="text-in" style="width:64px"> m</span></label>
+        <label class="field">Rayon <select id="view-r"><option value="250">250 m</option><option value="500" selected>500 m</option><option value="1000">1 000 m</option></select></label>
+      </div>
+      <div id="measure-out" class="out"></div>
+      <div class="row">
+        <button id="m-done" class="btn" hidden>Terminer</button>
+        <button id="m-clear" class="btn">Effacer</button>
+      </div>
+    </div>
+  </details>
+
+  <details id="analyses">
+    <summary>Bâtiments et crues</summary>
+    <div class="body">
+      <label class="check" title="Colore chaque bâtiment selon sa hauteur et affiche cette hauteur"><input id="bld-on" type="checkbox"><span>Bâtiments par hauteur</span></label>
+      <div id="bld-box" hidden>
+        <label class="field">Hauteur min <span class="inline"><input id="bld-min" type="number" min="0" max="500" step="1" value="0" class="text-in" style="width:64px"> m</span></label>
+        <label class="field">Hauteur max <span class="inline"><input id="bld-max" type="number" min="0" max="500" step="1" value="100" class="text-in" style="width:64px"> m</span></label>
+        <div id="bld-legend" class="legend-bar"></div>
+        <div class="zc"><button id="zc-keep" class="btn" type="button" title="Garde les indicateurs de la zone ouverte pour les comparer à une autre zone">Garder cette zone comme référence</button>
+      <button id="zc-cmp" class="btn" type="button" title="Confronte la zone ouverte à la zone de référence : altitude, végétation, bâti, prix, risques, DPE">Comparer avec la référence</button>
+      <small id="zc-ref"></small><table id="zc-table" hidden></table></div>
+      <small id="bld-info" role="status" aria-live="polite"></small>
+      </div>
+      <label class="check" title="Simule une montée de l'eau à partir des plans d'eau (ou du point le plus bas)"><input id="flood-on" type="checkbox"><span>Montée des eaux</span></label>
+      <div id="flood-box" hidden>
+        <label class="field">Niveau <span class="inline"><b id="flood-label"></b></span></label>
+        <input id="flood-level" type="range" min="0" max="100" step="1" value="0">
+        <button id="flood-play" class="btn" type="button" title="Fait monter l'eau de façon continue, du niveau actuel jusqu'au maximum du terrain">▶ Animer la montée</button>
+        <small id="flood-info"></small>
+      </div>
+    </div>
+  </details>
+
+  <details id="reliefwater">
+    <summary>Relief fin et eau</summary>
+    <div class="body">
+      <label class="check" title="Retire la forme générale du terrain pour ne garder que les petites bosses et creux (talus, murets, anciens chemins) ; utile sous les arbres"><input id="lrm-on" type="checkbox"><span>Relief local (LRM)</span></label>
+      <div id="lrm-box" hidden>
+        <label class="field">Échelle de lissage <select id="lrm-r"><option value="10" selected>10 m</option><option value="20">20 m</option><option value="40">40 m</option></select></label>
+        <label class="field">Amplitude <select id="lrm-amp"><option value="0.3">± 0,3 m</option><option value="0.5" selected>± 0,5 m</option><option value="1">± 1 m</option><option value="2">± 2 m</option></select></label>
+        <div id="lrm-legend" class="legend-bar"></div><small id="lrm-scale"></small>
+        <button id="lrm-bare" class="btn" type="button" title="Masque la végétation et les bâtiments pour voir le relief sous les arbres">Terrain nu</button>
+        <small id="lrm-info"></small>
+      </div>
+      <label class="check" title="Affiche les talwegs : là où l'eau de ruissellement se concentre"><input id="net-on" type="checkbox"><span>Réseau de ruissellement</span></label>
+      <div id="net-box" hidden>
+        <label class="field">Bassin minimal <select id="net-min"><option value="0.05">0,05 ha</option><option value="0.2" selected>0,2 ha</option><option value="1">1 ha</option><option value="5">5 ha</option></select></label>
+        <small id="net-info"></small>
+      </div>
+      <label class="check" title="Creux où l'eau s'accumulerait (mares, zones humides)"><input id="pit-on" type="checkbox"><span>Cuvettes</span></label>
+      <div id="pit-box" hidden>
+        <label class="field">Profondeur minimale <select id="pit-depth"><option value="0.3" selected>0,3 m</option><option value="0.5">0,5 m</option><option value="1">1 m</option></select></label>
+        <small id="pit-info"></small>
+      </div>
+    </div>
+  </details>
+
+  <details id="terrainx">
+    <summary>Détections du terrain</summary>
+    <div class="body">
+      <label class="check" title="Fait ressortir les micro-reliefs cachés sous les arbres : talus, fossés, tertres, anciens chemins, parcelles"><input id="ar-on" type="checkbox"><span>Archéologie : micro-reliefs</span></label>
+      <div id="ar-box" hidden>
+        <label class="field">Vue <select id="ar-mode"><option value="multi">Ombrage multidirectionnel</option><option value="svf">Ouverture du ciel</option><option value="anom">Anomalies de relief</option></select></label>
+        <label class="field" title="Écart minimal avec le relief environnant pour compter une anomalie">Seuil des anomalies <select id="ar-thr"><option value="0.15">0,15 m</option><option value="0.25" selected>0,25 m</option><option value="0.4">0,4 m</option></select></label>
+        <small id="ar-info"></small>
+        <small>Astuce : le bouton « Terrain nu » (section Relief fin et eau) masque la végétation et les bâtiments pour voir cette carte.</small>
+        <table id="ar-table" class="about-table pk-table"></table>
+      </div>
+      <label class="check" title="Cherche les câbles et les pylônes parmi les points aériens non classés"><input id="pl-on" type="checkbox"><span>Lignes électriques</span></label>
+      <div id="pl-box" hidden>
+        <small id="pl-info"></small>
+      </div>
+      <label class="check" title="Zones du sol de pente très forte : falaises, parois rocheuses, talus raides, murs de soutènement"><input id="cf-on" type="checkbox"><span>Falaises et parois raides</span></label>
+      <div id="cf-box" hidden>
+        <label class="field">Pente minimale <select id="cf-slope"><option value="45">45°</option><option value="55" selected>55°</option><option value="65">65°</option></select></label>
+        <label class="field">Hauteur minimale <select id="cf-minh"><option value="2">2 m</option><option value="3" selected>3 m</option><option value="5">5 m</option><option value="10">10 m</option></select></label>
+        <small id="cf-info"></small>
+        <table id="cf-table" class="about-table pk-table"></table>
+      </div>
+      <label class="check" title="Indice d'humidité topographique : où l'eau s'accumule (zones humides, fonds de vallon, sols détrempés)"><input id="tw-on" type="checkbox"><span>Humidité du sol (TWI)</span></label>
+      <div id="tw-box" hidden>
+        <div id="tw-legend" class="legend-bar"></div>
+        <small id="tw-info"></small>
+      </div>
+    </div>
+  </details>
+
+  <details id="landscape">
+    <summary>Paysage et parcelles</summary>
+    <div class="body">
+      <label class="check" title="Zones abritées ou exposées selon la direction du vent, d'après l'angle d'horizon au vent"><input id="wd-on" type="checkbox"><span>Exposition au vent</span></label>
+      <div id="wd-box" hidden>
+        <label class="field">Vent venant du <select id="wd-dir"><option value="0">Nord</option><option value="45">Nord-est</option><option value="90">Est</option><option value="135">Sud-est</option><option value="180">Sud</option><option value="225">Sud-ouest</option><option value="270" selected>Ouest</option><option value="315">Nord-ouest</option></select></label>
+        <label class="check" title="Compte les bâtiments et la végétation comme obstacles"><input id="wd-obs" type="checkbox" checked><span>Avec bâti et végétation</span></label>
+        <div id="wd-legend" class="legend-bar"></div><small>Rouge : exposé · bleu : abrité</small>
+        <small id="wd-info"></small>
+      </div>
+      <label class="check" title="Distingue forêt, arbustes, roche, prairie, surfaces lisses, bâti et eau d'après la classe, la pente et la rugosité"><input id="sf-on" type="checkbox"><span>Types de surface et rugosité</span></label>
+      <div id="sf-box" hidden>
+        <label class="field">Vue <select id="sf-mode"><option value="type">Types de surface</option><option value="rough">Indice de rugosité</option></select></label>
+        <div id="sf-legend" class="legend-bar"></div>
+        <table id="sf-table" class="about-table pk-table"></table>
+        <small id="sf-info"></small>
+      </div>
+      <label class="check" title="Carte de la canopée : hauteur ou couverture locale de la végétation"><input id="cn-on" type="checkbox"><span>Canopée</span></label>
+      <div id="cn-box" hidden>
+        <label class="field">Vue <select id="cn-mode"><option value="height">Hauteur</option><option value="cover">Couverture locale</option></select></label>
+        <label class="field">Hauteur minimale <select id="cn-min"><option value="2" selected>2 m</option><option value="3">3 m</option><option value="5">5 m</option></select></label>
+        <div id="cn-legend" class="legend-bar"></div>
+        <small id="cn-info"></small>
+        <table id="cn-table" class="about-table pk-table"></table>
+      </div>
+      <label class="check" title="Charge les parcelles cadastrales (IGN) et calcule des statistiques pour chacune ; clique une parcelle dans la scène"><input id="pc-on" type="checkbox"><span>Statistiques par parcelle</span></label>
+      <div id="pc-box" hidden>
+        <label class="field">Trier par <select id="pc-sort"><option value="canopy">Couverture arborée</option><option value="slope">Pente moyenne</option><option value="buildingArea">Surface bâtie</option><option value="area">Surface</option></select></label>
+        <small id="pc-info"></small>
+        <div id="pc-card" class="out"></div>
+        <table id="pc-table" class="about-table pk-table"></table>
+      </div>
+    </div>
+  </details>
+
+  <details id="stats-card">
+    <summary>Statistiques de la scène</summary>
+    <div class="body"><div id="stats-out" class="out">Ouvre ce panneau après le chargement d'une dalle.</div></div>
+  </details>
+
+  <details id="tiles-card" hidden>
+    <summary>Dalles</summary>
+    <div class="body"><div id="tilelist"></div></div>
+  </details>
+
+  <details id="terrain">
+    <summary>Terrain</summary>
+    <div class="body">
+      <label class="check"><input id="contours-on" type="checkbox"><span>Courbes de niveau</span></label>
+      <label class="field">Équidistance
+        <select id="contour-step"><option value="5">5 m</option><option value="10" selected>10 m</option><option value="20">20 m</option><option value="50">50 m</option></select>
+      </label>
+      <button id="bare-terrain" class="btn" type="button" title="Ne garder que le sol et l'eau : chemins, murets et reliefs sous les arbres">Terrain nu</button>
+    </div>
+  </details>
+
+  <details id="sun">
+    <summary>Soleil et ombres</summary>
+    <div class="body">
+      <label class="check"><input id="shadow-on" type="checkbox"><span>Afficher les ombres</span></label>
+      <label class="field">Date <input id="sun-date" type="date" class="text-in"></label>
+      <label class="field">Heure <span class="inline"><b id="sun-hour-label"></b><input id="sun-hour" type="range" min="0" max="24" step="0.25" value="14"></span></label>
+      <small id="sun-info"></small>
+      <button id="sun-play" class="btn" type="button">▶ Animer la journée</button>
+      <button id="sun-day" class="btn" type="button" title="Calcule la durée d'ensoleillement de chaque endroit (sol, toits, arbres) sur toute la journée choisie">☀ Heures de soleil de la journée</button>
+      <label class="check" id="sun-day-show" hidden><input id="sun-day-on" type="checkbox" checked><span>Afficher la carte des heures de soleil</span></label>
+      <div id="sun-day-legend" class="legend-bar" hidden></div>
+      <small id="sun-day-info"></small>
+    </div>
+  </details>
+
+  <details id="altitude">
+    <summary>Filtre d'altitude</summary>
+    <div class="body">
+      <div class="alt-head"><small>Altitude affichée</small><b id="alt-label"></b></div>
+      <canvas id="alt-hist" class="alt-hist" width="300" height="72" title="Glisse sur le graphique pour ne garder qu'une tranche d'altitude (double clic : tout afficher)"></canvas>
+      <label class="field">Min <input id="alt-min" type="range" min="0" max="100" step="1" value="0"></label>
+      <label class="field">Max <input id="alt-max" type="range" min="0" max="100" step="1" value="100"></label>
+      <button id="alt-reset" class="btn" type="button" hidden>Tout afficher</button>
+    </div>
+  </details>
+
+  <details id="scenes3d">
+    <summary>Scènes <small id="scenes-count"></small></summary>
+    <div class="body">
+      <div class="row"><input id="scene-name" class="text-in" type="text" maxlength="60" placeholder="Nom de la scène" autocomplete="off" aria-label="Nom de la scène"><button id="scene-save" class="btn primary" type="button" title="Enregistrer les dalles, la caméra et les réglages">Enregistrer</button></div>
+      <div class="scene-list"></div>
+    </div>
+  </details>
+
+  <details id="tour">
+    <summary>Visite guidée</summary>
+    <div class="body">
+      <div id="tour-empty" class="empty-note">Place la caméra, puis « Ajouter la vue ». Avec deux vues ou plus, « Lecture » les enchaîne.</div>
+      <div id="tour-list"></div>
+      <button id="tour-add" class="btn" type="button">Ajouter la vue actuelle</button>
+      <label class="field">Durée par étape
+        <select id="tour-speed"><option value="2">2 s</option><option value="4" selected>4 s</option><option value="7">7 s</option></select>
+      </label>
+      <label class="check"><input id="tour-loop" type="checkbox"><span>Boucle</span></label>
+      <div class="row">
+        <button id="tour-play" class="btn primary" type="button" disabled>Lecture</button>
+        <button id="tour-clear" class="btn" type="button">Vider</button>
+      </div>
+    </div>
+  </details>
+
+  <details id="flight">
+    <summary>Vol automatique</summary>
+    <div class="body">
+      <b class="adv-h">Film cinématique</b>
+      <label class="field" title="Durée du plan-séquence">Durée <select id="film-dur"><option value="20">20 s</option><option value="30" selected>30 s</option><option value="45">45 s</option></select></label>
+      <label class="check" title="Enregistre le film dans un fichier vidéo WebM téléchargé à la fin (la teinte et les réglages de ton ne sont pas inclus)"><input id="film-rec" type="checkbox"><span>Enregistrer en vidéo (WebM)</span></label>
+      <button id="film-go" class="btn primary" type="button" title="Balayage LiDAR, descente, orbite, vue rasante et retour, en mode présentation (Échap ou clic pour arrêter)">🎬 Lancer le film</button>
+      <small id="film-info"></small>
+      <b class="adv-h">Vol manuel</b>
+      <label class="field">Mode <select id="fl-mode"><option value="orbit">Orbite autour de la cible</option><option value="path">Survol d'un parcours</option></select></label>
+      <label class="field">Vitesse <select id="fl-speed"><option value="0">Lente</option><option value="1" selected>Moyenne</option><option value="2">Rapide</option></select></label>
+      <div id="fl-orbit-box"><label class="check"><input id="fl-reverse" type="checkbox"><span>Sens inverse</span></label></div>
+      <div id="fl-path-box" hidden>
+        <div class="row"><button id="fl-draw" class="btn" type="button" title="Clique des points sur le nuage ; Retour arrière annule le dernier">Tracer le parcours</button><button id="fl-clear" class="btn" type="button">Effacer</button></div>
+        <label class="check"><input id="fl-loop" type="checkbox"><span>Boucle</span></label>
+      </div>
+      <small id="fl-info"></small>
+      <button id="fl-go" class="btn primary" type="button">▶ Démarrer</button>
+    </div>
+  </details>
+  <details id="walk">
+    <summary>Marche et vol libre</summary>
+    <div class="body">
+      <label class="field">Mode <select id="walk-mode"><option value="walk">Piéton (yeux à 1,70 m du sol)</option><option value="fly">Vol libre</option></select></label>
+      <button id="walk-go" class="btn primary" type="button">▶ Entrer dans la scène</button>
+      <button id="vt-go" class="btn" type="button" title="Parcours automatique à hauteur d'homme entre les points remarquables (plus hauts bâtiments, grand bâtiment, arbre remarquable), avec une pastille sur chacun">🚶 Visite virtuelle</button>
+      <button id="walk-path" class="btn" type="button" title="Marche le long du parcours tracé dans « Vol automatique »">Suivre le parcours tracé</button>
+      <small id="walk-info"></small>
+    </div>
+  </details>
+  <details id="lasso">
+    <summary>Sélection au lasso</summary>
+    <div class="body">
+      <button id="lasso-draw" class="btn primary" type="button">Dessiner un lasso</button>
+      <div class="row">
+        <button id="lasso-hide" class="btn" type="button" title="Retire du nuage les points entourés">Masquer</button>
+        <button id="lasso-iso" class="btn" type="button" title="Ne garde que les points entourés">Isoler</button>
+        <button id="lasso-clear" class="btn" type="button">Annuler</button>
+      </div>
+      <small id="lasso-info"></small>
+      <table id="lasso-table" class="about-table"></table>
+    </div>
+  </details>
+  <details id="trail">
+    <summary>Profil d'un chemin</summary>
+    <div class="body">
+      <div class="row"><button id="trail-draw" class="btn primary" type="button" title="Clique des points au sol le long du chemin : dénivelé, pente et temps de marche">✎ Tracer le chemin</button><button id="trail-clear" class="btn" type="button">Effacer</button></div>
+      <button id="trail-flight" class="btn" type="button" title="Reprend le parcours dessiné dans « Vol automatique »">Reprendre le tracé du vol</button>
+      <canvas id="trail-chart" class="alt-hist" width="300" height="110"></canvas>
+      <small id="trail-info"></small>
+      <table id="trail-table" class="about-table"></table>
+    </div>
+  </details>
+  <details id="trees">
+    <summary>Inventaire des arbres</summary>
+    <div class="body">
+      <label class="field" title="Les arbres plus bas que cette hauteur sont ignorés">Hauteur minimale <select id="tr-minh"><option value="2">2 m</option><option value="3" selected>3 m</option><option value="5">5 m</option><option value="8">8 m</option></select></label>
+      <button id="tr-go" class="btn primary" type="button" title="Détecte les cimes dans la végétation de la scène chargée">Détecter les arbres</button>
+      <label class="check"><input id="tr-show" type="checkbox" checked><span>Repères dans la scène</span></label>
+      <label class="field">Trier par <select id="tr-sort"><option value="h">Hauteur</option><option value="r">Houppier</option></select></label>
+      <small id="tr-info"></small>
+      <table id="tr-table" class="about-table pk-table"></table>
+    </div>
+  </details>
+  <details id="opendata">
+    <summary>Données ouvertes</summary>
+    <div class="body">
+      <small class="about-note">Couches d'information publique (ventes, urbanisme, risques, patrimoine, nature, eau, énergie, population, occupation du sol) posées sur la scène. Chaque couche se charge à la demande ; seule l'emprise de la zone est envoyée aux services publics.</small>
+      <div id="od-list"></div>
+      <button id="bld-go" class="btn" type="button" title="Note chaque emplacement d'après la pente, le bâti et les arbres, le zonage du PLU, les servitudes et les risques (indicatif)">Terrain constructible (indicatif)</button>
+      <label class="check" id="bld-show" hidden><input id="bld-on" type="checkbox" checked><span>Afficher la carte du terrain constructible</span></label>
+      <div id="bld-legend" class="legend-bar" hidden></div>
+      <small id="bld-info"></small>
+    </div>
+  </details>
+
+  <details id="roofs">
+    <summary>Toits et solaire</summary>
+    <div class="body">
+      <button id="ro-go" class="btn primary" type="button" title="Mesure la pente, l'orientation et la surface réelle du toit de chaque bâtiment de la scène ; les emprises BD TOPO séparent les bâtiments mitoyens">Analyser les toits</button>
+      <label class="check"><input id="ro-show" type="checkbox" checked><span>Toits colorés dans la scène</span></label>
+      <label class="field" title="Orientation : couleur selon la direction de la pente. Exposition : vert = proche de l'idéal (plein sud, 35°)">Couleur <select id="ro-color"><option value="aspect">Orientation</option><option value="solar">Exposition solaire</option></select></label>
+      <label class="field">Trier par <select id="ro-sort"><option value="goodArea">Surface bien exposée</option><option value="roofArea">Surface de toit</option><option value="slope">Pente</option></select></label>
+      <small id="ro-info"></small>
+      <table id="ro-table" class="about-table pk-table"></table>
+      <small>Exposition indicative : un pan est « bien exposé » s'il reçoit au moins 75 % de ce que recevrait un pan orienté plein sud incliné à 35°. L'ombre des voisins et des arbres n'est pas prise en compte.</small>
+    </div>
+  </details>
+  <details id="peaks">
+    <summary>Sommets et panorama</summary>
+    <div class="body">
+      <button id="pk-load" class="btn primary" type="button" title="Cherche les sommets, cols et volcans nommés dans OpenStreetMap, dans un rayon de 40 km">Chercher les sommets autour</button>
+      <label class="field">Rayon <select id="pk-range"><option value="5">5 km</option><option value="10">10 km</option><option value="20" selected>20 km</option><option value="40">40 km</option></select></label>
+      <label class="check"><input id="pk-pano" type="checkbox"><span>Panorama à 360°</span></label>
+      <label class="check"><input id="pk-labels" type="checkbox"><span>Étiquettes dans la scène</span></label>
+      <div class="row"><button id="pk-pick" class="btn" type="button">Choisir le point d'observation</button><button id="pk-reset" class="btn" type="button">Point de la vue</button></div>
+      <small id="pk-info"></small>
+      <b id="pk-near"></b>
+      <table id="pk-table" class="about-table pk-table"></table>
+    </div>
+  </details>
+  <details id="weather">
+    <summary>Météo et neige</summary>
+    <div class="body">
+      <button id="wx-go" class="btn primary" type="button" title="Envoie à Open-Meteo les coordonnées arrondies et l'altitude du centre de la scène">Charger la météo du lieu</button>
+      <small id="wx-info"></small>
+      <table id="wx-table" class="about-table"></table>
+      <table id="wx-days" class="about-table wx-days"></table>
+    </div>
+  </details>
+  <details id="cut">
+    <summary>Coupe</summary>
+    <div class="body">
+      <label class="check"><input id="cut-on" type="checkbox"><span>Activer la tranche</span></label>
+      <label class="field">Angle <input id="cut-angle" type="range" min="0" max="359" step="1" value="0"></label>
+      <label class="field">Position <input id="cut-offset" type="range" min="-500" max="500" step="1" value="0"></label>
+      <label class="field">Épaisseur <input id="cut-thick" type="range" min="1" max="200" step="1" value="10"></label>
+      <small id="cut-readout"></small>
+      <div class="row">
+        <button id="cut-sweep" class="btn" type="button" title="Fait avancer la tranche d'un bord à l'autre de la scène, en aller-retour">▶ Balayer</button>
+        <select id="cut-sweep-speed" title="Durée d'un passage"><option value="8">8 s</option><option value="15" selected>15 s</option><option value="30">30 s</option></select>
+      </div>
+      <div class="row">
+        <button id="view-face" class="btn">Vue de face</button>
+        <button id="view-top" class="btn">De dessus</button>
+      </div>
+      <label class="check"><input id="ortho" type="checkbox"><span>Projection orthographique</span></label>
+    </div>
+  </details>
+
+  <details open>
+    <summary>Classes</summary>
+    <div class="body"><div class="row"><button id="cls-all" class="btn" type="button">Tout afficher</button></div><div id="classes"></div></div>
+  </details>
+</aside>
+<div id="panel-grip" role="separator" aria-orientation="vertical" title="Glisse pour redimensionner la barre d'outils (double-clic : taille d'origine)"></div>
+
+<dialog id="tilecard" class="glass">
+  <div class="about-head"><span class="logo"></span><div><b>Fiche de la dalle</b><small>Chiffres clés de ce qui est ouvert en 3D</small></div></div>
+  <table class="about-table" id="tilecard-table"></table>
+  <div id="tilecard-sources" class="about-note"></div>
+  <button id="tilecard-close" class="btn primary" type="button">Fermer</button>
+</dialog>
+
+<dialog id="keys" class="glass">
+  <div class="about-head"><span class="logo"></span><div><b>Raccourcis clavier</b><small>Actifs quand aucun champ de saisie n'est sélectionné</small></div></div>
+  <table class="about-table keys-table">
+    <tr><td><kbd>1</kbd> … <kbd>0</kbd></td><td>Sections du rail (vue 3D)</td></tr>
+    <tr><td><kbd>S</kbd></td><td>Capture de la vue 3D</td></tr>
+    <tr><td><kbd>P</kbd></td><td>Mode présentation</td></tr>
+    <tr><td><kbd>L</kbd></td><td>Balayage LiDAR (animation de révélation)</td></tr>
+    <tr><td><kbd>I</kbd></td><td>Fiche de la dalle</td></tr>
+    <tr><td><kbd>G</kbd></td><td>Google Maps</td></tr>
+    <tr><td><kbd>B</kbd></td><td>Boussole</td></tr>
+    <tr><td><kbd>T</kbd> <kbd>H</kbd> <kbd>N</kbd> <kbd>C</kbd></td><td>Vue du dessus, accueil, nord, recentrer</td></tr>
+    <tr><td><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></td><td>Déplacer la vue (Maj : tourner)</td></tr>
+    <tr><td><kbd>+</kbd> <kbd>−</kbd></td><td>Zoom</td></tr>
+    <tr><td><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>W</kbd><kbd>A</kbd></td><td>Marche et vol libre : avancer (Maj : courir, Échap : sortir)</td></tr>
+    <tr><td><kbd>K</kbd></td><td>Cette liste</td></tr>
+  </table>
+  <button id="keys-close" class="btn primary" type="button">Fermer</button>
+</dialog>
+
+<dialog id="prefs" class="glass">
+  <div class="about-head"><span class="logo"></span><div><b>Réglages</b><small>Unités, accessibilité, hors ligne et usage</small></div></div>
+  <h4 class="pref-h">Apparence</h4>
+  <label class="row"><span>Thème</span><select id="pref-theme"><option value="dark">Sombre</option><option value="ocean">Océan</option><option value="forest">Forêt</option><option value="twilight">Crépuscule</option><option value="ember">Braise</option><option value="light">Clair</option><option value="mint">Menthe</option><option value="paper">Carte papier</option></select></label>
+  <label class="row"><span>Taille du dock</span><select id="pref-dock"><option value="sm">Petit</option><option value="md">Normal</option><option value="lg">Grand</option></select></label>
+  <button id="pref-keys" class="btn" type="button">Raccourcis clavier</button>
+  <h4 class="pref-h">Unités</h4>
+  <label class="row"><span>Longueurs</span><select id="pref-length"><option value="m">Mètres</option><option value="ft">Pieds</option></select></label>
+  <label class="row"><span>Pentes</span><select id="pref-slope"><option value="deg">Degrés</option><option value="pct">Pourcentage</option></select></label>
+  <h4 class="pref-h">Accessibilité</h4>
+  <label class="row" title="Palettes adaptées aux difficultés de vision des couleurs : classes en couleurs contrastées sûres, altitude et pente en rampe bleu-jaune"><span>Vision des couleurs</span><select id="pref-cvd"><option value="off">Standard</option><option value="safe">Daltonien (palette sûre)</option></select></label>
+  <label class="check"><input id="pref-big" type="checkbox"><span>Texte plus grand</span></label>
+  <label class="check"><input id="pref-contrast" type="checkbox"><span>Contraste élevé</span></label>
+  <label class="check"><input id="pref-calm" type="checkbox"><span>Réduire les animations</span></label>
+  <h4 class="pref-h">État de l'application</h4>
+  <table class="about-table" id="status-table"></table>
+  <h4 class="pref-h">Hors ligne</h4>
+  <p id="offline-info" class="about-note"></p>
+  <button id="pref-clear-cache" class="btn" type="button">Vider le cache hors ligne</button>
+  <h4 class="pref-h">Usage (local à ce navigateur)</h4>
+  <p id="usage-info" class="about-note"></p>
+  <button id="pref-clear-usage" class="btn" type="button">Effacer les statistiques</button>
+  <button id="prefs-close" class="btn primary" type="button">Fermer</button>
+</dialog>
+
+<dialog id="about" class="glass">
+  <div class="about-head"><span class="logo"></span><div><b>LidarView</b><small>Visualiseur des nuages de points LiDAR HD de l'IGN</small></div></div>
+  <table class="about-table">
+    <tr><td>Auteur</td><td id="about-author"></td></tr>
+    <tr><td>Contact</td><td><a id="about-email"></a></td></tr>
+    <tr><td>Version</td><td id="about-version"></td></tr>
+    <tr><td>Date</td><td id="about-date"></td></tr>
+  </table>
+  <p class="about-note">Données © IGN (Licence Ouverte Etalab) et © contributeurs OpenStreetMap (ODbL). Bibliothèques : MapLibre GL, deck.gl, copc.js, laz-perf, proj4.</p>
+  <button id="about-close" class="btn primary" type="button">Fermer</button>
+</dialog>
+
+<div id="pointinfo" class="glass" hidden></div>
+<div id="hovertip" class="glass" hidden></div>
+<div id="scalebar" class="glass" hidden title="Échelle à la cible de la caméra (la perspective la fait varier ailleurs)"><span id="scalebar-label"></span><i id="scalebar-bar"></i></div>
+<div id="minimap" class="glass" hidden title="Mini-carte : clique pour recentrer la caméra"></div>
+
+<div id="profile" class="glass" hidden>
+  <div class="ph">
+    <strong>Profil</strong><span id="profile-info"></span>
+    <label class="inline">Largeur <input id="profile-width" type="range" min="1" max="40" step="1" value="6"><span id="pw">6 m</span></label>
+    <label class="check mini"><input id="profile-equal" type="checkbox"><span>1:1</span></label>
+    <button id="profile-keep" class="btn" title="Garde ce profil en orange pour le comparer au suivant (tracé du sol et pente moyenne)">Garder pour comparer</button>
+    <button id="profile-close" class="btn icon" title="Fermer">✕</button>
+  </div>
+  <canvas id="profile-canvas"></canvas>
+</div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>

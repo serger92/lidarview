@@ -1,0 +1,13 @@
+# macOS / éditeurs
+.DS_Store
+.idea/
+.vscode/
+
+# Python (serve.py)
+__pycache__/
+*.pyc
+
+# Dépendances et secrets éventuels
+node_modules/
+.env
+*.log
