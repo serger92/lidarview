@@ -32,9 +32,8 @@ const RASTERS = {
   esri: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
   esristreet: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
   esritopo: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
-  voyager: 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
-  cartolight: 'https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
-  cartodark: 'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
+  esrilight: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+  esridark: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
   cyclosm: 'https://a.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',
   osmfr: 'https://a.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',
 };
@@ -42,9 +41,8 @@ const EXTRA_META = {
   esri: { maxzoom: 19, attribution: '© Esri, Maxar, Earthstar Geographics' },
   esristreet: { maxzoom: 19, attribution: '© Esri, HERE, Garmin, OpenStreetMap contributors' },
   esritopo: { maxzoom: 19, attribution: '© Esri, HERE, Garmin, USGS, OpenStreetMap contributors' },
-  voyager: { maxzoom: 20, attribution: '© CARTO, © OpenStreetMap contributors' },
-  cartolight: { maxzoom: 20, attribution: '© CARTO, © OpenStreetMap contributors' },
-  cartodark: { maxzoom: 20, attribution: '© CARTO, © OpenStreetMap contributors' },
+  esrilight: { maxzoom: 16, attribution: '© Esri, HERE, Garmin, OpenStreetMap contributors' },
+  esridark: { maxzoom: 16, attribution: '© Esri, HERE, Garmin, OpenStreetMap contributors' },
   cyclosm: { maxzoom: 20, attribution: '© CyclOSM, © OpenStreetMap contributors' },
   osmfr: { maxzoom: 20, attribution: '© OpenStreetMap France, © les contributeurs d\'OpenStreetMap' },
 };
@@ -201,7 +199,7 @@ function showTileInfo(e) {
   let sensors = [];
   try { sensors = [...new Set(JSON.parse(p.capteur || '[]').map((c) => String(c).split(':')[0].trim()))]; } catch { /* champ non JSON */ }
   const n = Number(p.nombre_points) || 0;
-  const row = (k, v) => `<tr><td>${k}</td><td>${v}</td></tr>`;
+  const row = (k, v) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`;
   const box = $('tileinfo');
   box.innerHTML = `<b>Dalle ${esc(p.coordonnees_nw)}</b><table>` +
     row('Acquisition', p.date_debut_acquisition === p.date_fin_acquisition ? fmtDay(p.date_fin_acquisition) : `${fmtDay(p.date_debut_acquisition)} → ${fmtDay(p.date_fin_acquisition)}`) +

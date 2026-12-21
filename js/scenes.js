@@ -56,9 +56,9 @@ export function saveCurrentScene() {
 
 export function openScene(sc) {
   pending = sc;
-  for (const [id, v] of Object.entries(sc.settings || {})) if (id !== 'budget') setControl(id, v); // le budget est réappliqué après l'ouverture (qui l'adapte au nombre de dalles)
+  for (const [id, v] of Object.entries(sc.settings || {})) if (id !== 'budget' && SETTING_IDS.includes(id)) setControl(id, v); // le budget est réappliqué après l'ouverture (qui l'adapte au nombre de dalles)
   openTiles(sc.tiles, sc.name);
-  if (sc.settings?.budget) setControl('budget', sc.settings.budget);
+  if (sc.settings?.budget && SETTING_IDS.includes('budget')) setControl('budget', sc.settings.budget);
 }
 
 // Appelée quand la scène est complète (première fois) : filtres, classes masquées, visite, caméra

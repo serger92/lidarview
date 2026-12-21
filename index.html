@@ -12,6 +12,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="LidarView">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://esm.sh https://unpkg.com; worker-src 'self' blob: https://esm.sh https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https://data.geopf.fr https://www.georisques.gouv.fr https://tile.openstreetmap.org https://a.tile.openstreetmap.fr https://a.tile-cyclosm.openstreetmap.fr https://tile.opentopomap.org https://server.arcgisonline.com; connect-src 'self' blob: data: https://tile.openstreetmap.org https://a.tile.openstreetmap.fr https://a.tile-cyclosm.openstreetmap.fr https://tile.opentopomap.org https://server.arcgisonline.com https://esm.sh https://unpkg.com https://data.geopf.fr https://apicarto.ign.fr https://georisques.gouv.fr https://www.georisques.gouv.fr https://hubeau.eaufrance.fr https://data.ademe.fr https://geo.api.gouv.fr https://recherche-entreprises.api.gouv.fr https://www.data.gouv.fr https://tabular-api.data.gouv.fr https://static.data.gouv.fr https://overpass.openstreetmap.fr https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee https://api.open-meteo.com https://archive-api.open-meteo.com https://air-quality-api.open-meteo.com; font-src 'self' data:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <script>
   // Thème appliqué avant le premier affichage pour éviter un flash
   document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';
@@ -166,9 +168,8 @@
         <option value="esri">Satellite Esri (photos du monde)</option>
         <option value="esristreet">Plan routier Esri</option>
         <option value="esritopo">Carte topographique Esri</option>
-        <option value="voyager">Carto Voyager (plan clair et lisible)</option>
-        <option value="cartolight">Carto clair (sobre, pour superposer)</option>
-        <option value="cartodark">Carto sombre (nuit)</option>
+        <option value="esrilight">Esri gris clair (sobre, pour superposer)</option>
+        <option value="esridark">Esri gris sombre (nuit)</option>
         <option value="cyclosm">CyclOSM (vélo, sentiers)</option>
         <option value="osmfr">OpenStreetMap France</option>
       </optgroup>

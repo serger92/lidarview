@@ -8,11 +8,12 @@
 // renvoie [{ tile, nodes (triés par position dans le fichier), start, end, bytes, px (le plus grand du lot) }], lot le plus utile d'abord
 
 export const MAX_RUN_BYTES = 4 * 1024 * 1024;
+const MAX_NODE_BYTES = 32 << 20; // aucun nœud COPC réel n'approche cette taille
 
 export function groupRuns(nodes, { maxBytes = MAX_RUN_BYTES } = {}) {
   const byTile = new Map();
   for (const n of nodes) {
-    if (!n?.node || !(n.node.pointDataLength > 0)) continue; // nœud vide : rien à télécharger
+    if (!n?.node || !(n.node.pointDataLength > 0) || n.node.pointDataLength > MAX_NODE_BYTES) continue; // nœud vide, ou démesuré (hiérarchie corrompue) : rien à télécharger
     if (!byTile.has(n.tile)) byTile.set(n.tile, []);
     byTile.get(n.tile).push(n);
   }

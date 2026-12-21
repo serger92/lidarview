@@ -1,5 +1,5 @@
 // Interface : bascule carte ⇄ 3D, panneau des classes, liste des dalles, thème.
-import { $, classInfo } from './util.js';
+import { $, classInfo, esc } from './util.js';
 import { state, hooks } from './state.js';
 import { stopSession } from './loader.js';
 import { ensureDeck, releasePoints } from './render.js';
@@ -142,7 +142,7 @@ function renderTileList() {
   if (card.hidden) return;
   $('tilelist').innerHTML = [...S.tiles.values()].map((t) => {
     const [cls, txt] = TILE_LABEL[t.state] || ['ok', `${t.state === 'cache' ? 'cache · ' : ''}${(t.points / 1e6).toFixed(1)} M pts`];
-    return `<div class="trow"><span class="dot ${cls}"></span><span>${t.id}</span><small>${txt}</small></div>`;
+    return `<div class="trow"><span class="dot ${cls}"></span><span>${esc(t.id)}</span><small>${esc(txt)}</small></div>`;
   }).join('');
 }
 const scheduleTileList = () => { if (!tileListQueued) { tileListQueued = true; requestAnimationFrame(renderTileList); } };

@@ -9,7 +9,7 @@ export const DOCS = {
 - **4. Analyser** : le rail d'icônes à gauche ouvre les outils (mesures, relief, bâtiments, données ouvertes…).
 
 La couche « Couverture LiDAR HD » montre où les données sont publiées. Le bouton **?** rouvre l'aide d'accueil en trois étapes ; le bouton **Documentation** ouvre cette page.` },
-    { id: 'map', title: 'La carte et les dalles', md: `- **Fonds** : orthophoto IGN, plan IGN, OpenStreetMap et photos aériennes anciennes (1950 à 2020) pour voir l'évolution d'un lieu. Le groupe « Autres fonds de carte (sans clé) » ajoute le satellite, le plan routier et la carte topographique d'Esri, Carto (clair, sombre, Voyager), CyclOSM et OpenStreetMap France ; ils sont aussi proposés dans la vue comparée. Les cartes qui exigent une clé d'accès personnelle (HERE, Google, Mapbox…) ne sont pas incluses.
+    { id: 'map', title: 'La carte et les dalles', md: `- **Fonds** : orthophoto IGN, plan IGN, OpenStreetMap et photos aériennes anciennes (1950 à 2020) pour voir l'évolution d'un lieu. Le groupe « Autres fonds de carte (sans clé) » ajoute le satellite, le plan routier et la carte topographique d'Esri (dont gris clair et gris sombre), CyclOSM et OpenStreetMap France ; ils sont aussi proposés dans la vue comparée. Les cartes qui exigent une clé d'accès personnelle (HERE, Google, Mapbox…) ne sont pas incluses.
 - **Couches** : couverture LiDAR HD, cadastre, routes et chemins, voies ferrées, hydrographie, toponymes.
 - **Survol d'une dalle** : date d'acquisition, capteur et densité de points.
 - **Sélection multiple** : coche « Sélection multiple de dalles » (ou Maj + clic), choisis plusieurs dalles puis « Charger N dalles ». Le bouton **Quartier** charge la dalle ouverte et ses huit voisines (3 × 3 km).
@@ -88,7 +88,7 @@ Les données viennent des API publiques indiquées en bas de cette page ; elles 
 - **Lien de partage** : copie un lien qui rouvre la même vue (dalles, caméra, réglages). Il ne contient aucune donnée de nuage : seulement des références aux dalles de l'IGN.
 - **Visite guidée** : enregistre des positions de caméra, puis « Lecture » les enchaîne. **Visite virtuelle** : promenade à hauteur d'homme.
 
-Tout est mémorisé dans ton navigateur (localStorage). Rien n'est envoyé à un serveur.` },
+Tout est mémorisé dans ton navigateur (localStorage). Rien n'est envoyé à un serveur de LidarView (il n'y en a pas) ; en revanche les cartes et services publics contactés (IGN, OpenStreetMap, Esri, Open-Meteo, Géorisques…) reçoivent l'adresse IP et la zone affichée, comme pour tout site de cartes.` },
     { id: 'export', title: 'Captures, PDF, impression, film', md: `- **Carte** : export **PNG**, export **PDF** et **impression** (boutons de la barre d'outils quand la carte est affichée).
 - **Vue 3D** : capture PNG avec échelle, nord et légende.
 - **Rapport imprimable** (A4) : vue 3D, statistiques et analyses déjà calculées ; enregistrable en PDF depuis la fenêtre d'impression du navigateur.
@@ -118,7 +118,7 @@ Aucun compte, aucune publicité. Tes lieux, scènes et réglages restent dans to
 - **4. Analyse**: the icon rail on the left opens the tools (measures, relief, buildings, open data…).
 
 The "LiDAR HD coverage" layer shows where data is published. The **?** button reopens the three-step welcome help; the **Documentation** button opens this page.` },
-    { id: 'map', title: 'The map and tiles', md: `- **Base maps**: IGN orthophoto, IGN plan, OpenStreetMap and historical aerial photos (1950 to 2020) to see how a place changed. The "Other base maps (no key needed)" group adds Esri satellite, street and topographic maps, Carto (light, dark, Voyager), CyclOSM and OpenStreetMap France; they are also offered in the compare view. Maps that require a personal access key (HERE, Google, Mapbox…) are not included.
+    { id: 'map', title: 'The map and tiles', md: `- **Base maps**: IGN orthophoto, IGN plan, OpenStreetMap and historical aerial photos (1950 to 2020) to see how a place changed. The "Other base maps (no key needed)" group adds Esri satellite, street, topographic and light/dark gray maps, CyclOSM and OpenStreetMap France; they are also offered in the compare view. Maps that require a personal access key (HERE, Google, Mapbox…) are not included.
 - **Layers**: LiDAR HD coverage, cadastre, roads and paths, railways, hydrography, place names.
 - **Hovering a tile**: acquisition date, sensor and point density.
 - **Multiple selection**: tick "Multiple tile selection" (or Shift + click), pick tiles, then "Load N tiles". The **Neighbourhood** button loads the open tile and its eight neighbours (3 × 3 km).
@@ -197,7 +197,7 @@ Data comes from the public APIs listed at the bottom of this page; it can be inc
 - **Share link**: copies a link that reopens the same view (tiles, camera, settings). It holds no point-cloud data: only references to IGN tiles.
 - **Guided tour**: record camera positions, then "Play" chains them. **Virtual tour**: a walk at human height.
 
-Everything is stored in your browser (localStorage). Nothing is sent to a server.` },
+Everything is stored in your browser (localStorage). Nothing is sent to a LidarView server (there is none); however the public maps and services contacted (IGN, OpenStreetMap, Esri, Open-Meteo, Géorisques…) receive your IP address and the displayed area, as with any mapping site.` },
     { id: 'export', title: 'Captures, PDF, print, film', md: `- **Map**: **PNG** export, **PDF** export and **print** (toolbar buttons while the map is shown).
 - **3D view**: PNG capture with scale, north arrow and legend.
 - **Printable report** (A4): 3D view, statistics and analyses already computed; can be saved as PDF from the browser's print dialog.

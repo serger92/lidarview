@@ -3,11 +3,13 @@
 // Un MutationObserver traduit aussi les textes écrits plus tard par l'application ; chaque nœud garde son texte d'origine pour revenir au français.
 
 export const EN = {
+  'Afficher plus': 'Show more',
+  'Réduire la liste': 'Collapse the list',
+  'Afficher': 'Show',
+  'Esri gris sombre (nuit)': 'Esri dark gray (night)',
+  'Esri gris clair (sobre, pour superposer)': 'Esri light gray (neutral, for overlays)',
   'OpenStreetMap France': 'OpenStreetMap France',
   'CyclOSM (vélo, sentiers)': 'CyclOSM (cycling, trails)',
-  'Carto sombre (nuit)': 'Carto dark (night)',
-  'Carto clair (sobre, pour superposer)': 'Carto light (neutral, for overlays)',
-  'Carto Voyager (plan clair et lisible)': 'Carto Voyager (clear, readable map)',
   'Carte topographique Esri': 'Esri topographic map',
   'Plan routier Esri': 'Esri street map',
   'Satellite Esri (photos du monde)': 'Esri satellite (world imagery)',

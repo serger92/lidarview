@@ -162,9 +162,13 @@ function getTile(id, rawSource) {
       if (hit && !hit.old) return { source, copc: hit.copc, nodes: hit.nodes, fromCache: true, requests: 0 };
       try {
         const get = openGetter(source, st), copc = await Copc.create(get), nodes = {};
-        const pending = [copc.info.rootHierarchyPage];
+        const pending = [copc.info.rootHierarchyPage], seen = new Set();
         while (pending.length) {
-          const page = await Copc.loadHierarchyPage(get, pending.pop());
+          const next = pending.pop(), key = next.pageOffset;
+          if (seen.has(key)) continue; // une page qui se référence elle-même ne doit pas boucler
+          if (seen.size >= 5000 || Object.keys(nodes).length > 2e6) throw new Error('hiérarchie anormalement grande');
+          seen.add(key);
+          const page = await Copc.loadHierarchyPage(get, next);
           Object.assign(nodes, page.nodes);
           pending.push(...Object.values(page.pages));
         }

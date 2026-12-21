@@ -15,4 +15,4 @@ class NoCacheHandler(SimpleHTTPRequestHandler):
 if __name__ == '__main__':
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8766
     handler = functools.partial(NoCacheHandler, directory=os.path.dirname(os.path.abspath(__file__)))
-    ThreadingHTTPServer(('', port), handler).serve_forever()
+    ThreadingHTTPServer(('127.0.0.1', port), handler).serve_forever()

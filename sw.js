@@ -11,7 +11,7 @@ const storable = (r) => r.status === 200 && r.type !== 'opaque';
 const keep = (cache, key, r) => { try { return cache.put(key, r.clone()).catch(() => {}); } catch { return Promise.resolve(); } };
 // Clé d'une page : sans chaîne de requête ni ancre, et « index.html » ramené à son dossier
 const pageKey = (href) => { const u = new URL(href); u.search = ''; u.hash = ''; u.pathname = u.pathname.replace(/\/index\.html$/i, '/'); return u.href; };
-const isLib = (u) => u.hostname === 'esm.sh' || u.hostname === 'unpkg.com';
+const isLib = (u) => u.protocol === 'https:' && (u.hostname === 'esm.sh' || u.hostname === 'unpkg.com');
 const isPage = (req, url) => req.mode === 'navigate' || /\/(index\.html)?$/i.test(url.pathname);
 
 // Première visite : la page a été chargée avant que le service worker ne la contrôle. On range donc la page de démarrage dès l'installation, et la page envoie ensuite la liste de ses fichiers (message « precache »).
@@ -66,7 +66,7 @@ async function mapFirst(req) {
   const cache = await caches.open(MAPS), hit = await cache.match(req);
   if (hit) return hit;
   const r = await fetch(req);
-  if (r.ok && r.status !== 206) cache.put(req, r.clone()).then(async () => { if (++mapPuts % 50 === 0) { const ks = await cache.keys(); for (let i = 0; i < ks.length - MAX_MAPS; i++) await cache.delete(ks[i]); } }).catch(() => {});
+  if (r.ok && r.status !== 206 && /^image\//i.test(r.headers.get('content-type') || '')) cache.put(req, r.clone()).then(async () => { if (++mapPuts % 50 === 0) { const ks = await cache.keys(); for (let i = 0; i < ks.length - MAX_MAPS; i++) await cache.delete(ks[i]); } }).catch(() => {});
   return r;
 }
 const isTile = (u) => (u.hostname === 'data.geopf.fr' && /wmts/i.test(u.pathname) && /GetTile/i.test(u.search)) || /^(tile\.openstreetmap\.org|tile\.opentopomap\.org|[abc]\.tile\.openstreetmap\.org)$/.test(u.hostname);

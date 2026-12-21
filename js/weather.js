@@ -37,7 +37,7 @@ export function wmoText(c) {
 
 // Lignes « libellé / valeur » du temps actuel et des trois prochains jours
 export function describe(j, lang = 'fr') {
-  const c = j.current || {}, loc = localeOf(lang), n = (v, d = 0) => (v == null ? '—' : v.toLocaleString(loc, { maximumFractionDigits: d }));
+  const c = j.current || {}, loc = localeOf(lang), n = (v, d = 0) => (!Number.isFinite(v) ? '—' : v.toLocaleString(loc, { maximumFractionDigits: d }));
   const fl = j.hourly?.freezing_level_height, now = j.hourly?.time ? Math.max(0, j.hourly.time.indexOf(c.time?.slice(0, 13) + ':00')) : 0;
   const rows = [
     ['Temps', wmoText(c.weather_code)],
@@ -76,7 +76,7 @@ export async function loadWeather() {
 
 function render(j) {
   const { rows, days } = describe(j, getLang());
-  const f = (v, d = 0) => (v == null ? '—' : v.toLocaleString(localeOf(getLang()), { maximumFractionDigits: d }));
+  const f = (v, d = 0) => (!Number.isFinite(v) ? '—' : v.toLocaleString(localeOf(getLang()), { maximumFractionDigits: d }));
   $('wx-table').innerHTML = rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
   $('wx-days').innerHTML = `<tr><th></th><th>Temps</th><th>Min / max</th><th>Pluie / neige</th></tr>` + days.map((d) => `<tr><td>${d.day}</td><td>${d.text}</td><td>${f(d.tmin)} / ${f(d.tmax)} °C</td><td>${f(d.rain, 1)} mm / ${f(d.snow, 1)} cm</td></tr>`).join('');
   $('wx-info').textContent = `${j.elevation != null ? Math.round(j.elevation) + ' m · ' : ''}Open-Meteo`;

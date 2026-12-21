@@ -323,33 +323,75 @@ function layers(k) {
 }
 
 const box = (id) => $(`od-${id}-box`);
-function renderList(src, d) {
-  const holder = box(src.id), ul = holder.querySelector('.od-rows'); ul.replaceChildren();
-  const rows = d.items.slice(0, 12);
-  for (const it of rows) {
-    const li = document.createElement('li'); li.textContent = tr(it.text); if (src.listOnly) li.style.borderLeft = `5px solid rgb(${it.color})`; else li.title = tr('Centrer la vue ici');
-    li.onclick = () => { if (src.listOnly) return; const p = prep(it); if (p) focusView({ x: p.c[0], y: p.c[1], z: p.c[2] }); };
-    ul.append(li);
+// Couleur d'accent de chaque source (bande de la carte et pastille)
+const ACCENT = { dvf: '255,176,60', plu: '90,169,255', risk: '240,80,90', heritage: '190,120,230', nature: '70,200,120', hydro: '60,150,255', dpe: '255,140,50', people: '255,200,70', clc: '120,200,90', climate: '80,200,220', transport: '40,190,170', equip: '240,110,170', energy: '250,210,60', sites: '170,140,110', sup: '130,130,240', archeo: '200,150,90' };
+const readableOn = (rgb) => (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2] > 150 ? '#10131a' : '#fff');
+const SEP = ' · ';
+
+// Texte de synthèse → tuiles « valeur / légende » (« 128 ventes », « cavités : 12 », « densité : … »)
+function statTile(part) {
+  const el = document.createElement('span'); el.className = 'od-stat';
+  let m = part.match(/^(.{1,40})\s*:\s+(.+)$/), val, lab;
+  if (m) { lab = m[1].trim(); val = m[2]; }
+  else if ((m = part.match(/^(\d[\d\s\u202f\u00a0.,]*)\s+(\S.*)$/))) { val = m[1].trim(); lab = m[2]; }
+  if (val && val.length <= 26) { const b = document.createElement('b'); b.textContent = val; const s = document.createElement('small'); s.textContent = lab; el.append(b, s); }
+  else if (lab && /,\s/.test(val) && val.split(/,\s+/).length <= 12 && val.split(/,\s+/).every((x) => x.length <= 28)) { // liste (« risques recensés : a, b, c ») : une pastille par élément
+    el.classList.add('od-note', 'od-pills'); const h = document.createElement('small'); h.textContent = lab; el.append(h);
+    const w = document.createElement('div'); for (const x of val.split(/,\s+/).slice(0, 12)) { const p = document.createElement('span'); p.textContent = x; w.append(p); } el.append(w);
   }
-  holder.querySelector('.od-more').textContent = d.items.length > rows.length ? `+ ${d.items.length - rows.length} ${tr('autres')}` : '';
+  else { el.classList.add('od-note'); el.textContent = part; }
+  return el;
+}
+// État d'une source : 'loading', 'error', 'empty' (message seul) ou 'ok' (tuiles de synthèse)
+function setStatus(holder, kind, text) {
+  const info = holder.querySelector('.od-info'), stats = holder.querySelector('.od-stats');
+  holder.dataset.state = kind; stats.replaceChildren(); info.textContent = '';
+  if (kind === 'ok') for (const p of tr(text).split(SEP).map((s) => s.trim()).filter(Boolean)) stats.append(statTile(p));
+  else info.textContent = tr(text);
+}
+function rowFor(src, it) {
+  const li = document.createElement('li'); li.className = 'od-row'; li.style.setProperty('--c', `rgb(${it.color})`);
+  const parts = tr(it.text).split(SEP), main = document.createElement('div'); main.className = 'od-main';
+  if (it.label && it.label.length <= 8) { const tag = document.createElement('span'); tag.className = 'od-tag'; tag.textContent = it.label; tag.style.background = `rgb(${it.color})`; tag.style.color = readableOn(it.color); main.append(tag); }
+  const title = document.createElement('span'); title.className = 'od-title'; title.textContent = parts[0]; main.append(title);
+  li.append(main);
+  if (parts.length > 1) { const meta = document.createElement('div'); meta.className = 'od-meta'; for (const p of parts.slice(1)) { const s = document.createElement('span'); s.textContent = p; meta.append(s); } li.append(meta); }
+  if (!src.listOnly) {
+    li.title = tr('Centrer la vue ici'); li.tabIndex = 0; li.setAttribute('role', 'button');
+    const go = () => { const p = prep(it); if (p) focusView({ x: p.c[0], y: p.c[1], z: p.c[2] }); };
+    li.onclick = go; li.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+  } else li.classList.add('od-static');
+  return li;
+}
+const PAGE = 12, CAP = 150;
+// Une source sans élément mais avec une synthèse (climat, énergie…) reste affichée en tuiles ; « Aucun… » / « Pas de… » est un message vide
+const kindOf = (d) => (d.items?.length || (d.info && !/^(aucun|aucune|pas de)\b/i.test(d.info)) ? 'ok' : 'empty');
+function renderList(src, d, all = false) {
+  const holder = box(src.id), ul = holder.querySelector('.od-rows'); ul.replaceChildren();
+  const rows = d.items.slice(0, all ? CAP : PAGE);
+  for (const it of rows) ul.append(rowFor(src, it));
+  const more = holder.querySelector('.od-more'), rest = d.items.length - rows.length;
+  more.hidden = rest <= 0 && !(all && d.items.length > PAGE);
+  if (!more.hidden) { more.textContent = rest > 0 ? `${tr('Afficher plus')} (${Math.min(d.items.length, CAP)} / ${d.items.length})` : tr('Réduire la liste'); more.onclick = () => renderList(src, d, rest > 0); }
+  const badge = $(`od-${src.id}`).closest('.od-src').querySelector('.od-badge'); badge.hidden = false; badge.textContent = d.items.length ? (d.items.length > 999 ? '999+' : d.items.length) : '0'; badge.classList.toggle('zero', !d.items.length);
   const leg = holder.querySelector('.od-legend'); leg.replaceChildren();
   if (d.gradient) { const g = document.createElement('div'); g.className = 'legend-bar'; g.style.background = d.gradient; const s = document.createElement('small'); s.className = 'od-range'; s.textContent = d.legend.join(' → '); leg.append(g, s); }
   for (const [name, c] of d.chips || []) { const sp = document.createElement('span'); sp.className = 'od-chip'; const i = document.createElement('i'); i.style.background = `rgb(${c})`; sp.append(i, document.createTextNode(tr(name))); leg.append(sp); }
 }
 
 async function toggle(src) {
-  const on = $(`od-${src.id}`).checked, b = box(src.id), info = b.querySelector('.od-info');
-  b.hidden = !on;
+  const on = $(`od-${src.id}`).checked, b = box(src.id), card = b.closest('.od-src');
+  b.hidden = !on; card.classList.toggle('on', on);
   if (!on) { hooks.refresh(); return; }
-  if (data.get(src.id)?.for === state.store) { renderList(src, data.get(src.id)); hooks.refresh(); return; }
-  const bx = sceneBox(); if (!bx || !state.store) { info.textContent = tr('Charge d\'abord une dalle.'); return; }
-  info.textContent = tr('Chargement…');
+  if (data.get(src.id)?.for === state.store) { setStatus(b, kindOf(data.get(src.id)), data.get(src.id).info); renderList(src, data.get(src.id)); hooks.refresh(); return; }
+  const bx = sceneBox(); if (!bx || !state.store) { setStatus(b, 'empty', 'Charge d\'abord une dalle.'); return; }
+  setStatus(b, 'loading', 'Chargement…');
   const token = state.loadToken, store = state.store;
   try {
     const d = await src.load(bx);
     if (token !== state.loadToken) return;
-    data.set(src.id, { ...d, for: store }); info.textContent = tr(d.info); renderList(src, data.get(src.id)); hooks.refresh();
-  } catch (e) { console.warn(src.id, e); if (token === state.loadToken) info.textContent = tr('Service indisponible pour le moment (réseau ou serveur public) : réessaie plus tard.'); }
+    data.set(src.id, { ...d, for: store }); setStatus(b, kindOf(d), d.info); renderList(src, data.get(src.id)); hooks.refresh();
+  } catch (e) { console.warn(src.id, e); if (token === state.loadToken) setStatus(b, 'error', 'Service indisponible pour le moment (réseau ou serveur public) : réessaie plus tard.'); }
 }
 
 // Charge une couche sans l'afficher (fiche adresse) ; renvoie ses données ou null
@@ -371,7 +413,7 @@ export const sourceLabel = (id) => SOURCES.find((s) => s.id === id)?.label || id
 
 export function resetOpenData() {
   data.clear();
-  for (const s of SOURCES) { const c = $(`od-${s.id}`); if (c) { c.checked = false; box(s.id).hidden = true; } }
+  for (const s of SOURCES) { const c = $(`od-${s.id}`); if (c) { c.checked = false; box(s.id).hidden = true; const card = c.closest('.od-src'); card.classList.remove('on'); card.querySelector('.od-badge').hidden = true; } }
 }
 
 export function initOpenData() {
@@ -379,8 +421,9 @@ export function initOpenData() {
   hooks.layerProviders.push(layers);
   for (const src of SOURCES) {
     const wrap = document.createElement('div'); wrap.className = 'od-src';
-    wrap.innerHTML = `<label class="check"><input id="od-${src.id}" type="checkbox"><span></span></label><div id="od-${src.id}-box" hidden><small class="od-info" role="status" aria-live="polite"></small><div class="od-legend"></div><ul class="od-rows"></ul><small class="od-more"></small></div>`;
-    wrap.querySelector('span').textContent = src.label;
+    wrap.style.setProperty('--ac', `rgb(${ACCENT[src.id] || '90,169,255'})`);
+    wrap.innerHTML = `<label class="check od-head"><input id="od-${src.id}" type="checkbox"><span class="od-name"></span><em class="od-badge" hidden></em></label><div id="od-${src.id}-box" hidden data-state="empty"><small class="od-info" role="status" aria-live="polite"></small><div class="od-stats"></div><div class="od-legend"></div><ul class="od-rows"></ul><button type="button" class="od-more" hidden></button></div>`;
+    wrap.querySelector('.od-name').textContent = src.label;
     host.append(wrap);
     $(`od-${src.id}`).onchange = () => toggle(src);
   }
