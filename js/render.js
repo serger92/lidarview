@@ -1,6 +1,6 @@
 // Rendu 3D (deck.gl) : nuage de points, caméra, coordonnées sous la souris.
 import { Deck, OrbitView, PointCloudLayer, LinearInterpolator } from 'deck.gl';
-import { $, classInfo, fmtLL, showCoords, isSafePalette } from './util.js';
+import { $, classInfo, fmtLL, showCoords, isSafePalette, motionMs } from './util.js';
 import { state, hooks } from './state.js';
 import { toWgs } from './geo.js';
 import { groundZ, slopeAt } from './ground.js';
@@ -86,6 +86,7 @@ const MOVE = new LinearInterpolator(['target', 'zoom', 'rotationX', 'rotationOrb
 
 // Applique une vue ; `ms` > 0 anime la transition
 function applyView(v, ms = 0) {
+  ms = motionMs(ms);
   view = { ...view, ...v };
   animUntil = ms ? performance.now() + ms + 100 : 0;
   const vs = ms ? { ...view, transitionDuration: ms, transitionInterpolator: MOVE } : { ...view };

@@ -1,6 +1,7 @@
 // Sommets, cols et volcans autour de la scène (OpenStreetMap / Overpass) : le plus proche, étiquettes 3D, table d'orientation et panorama à 360°.
 import { TextLayer } from 'deck.gl';
 import { $ } from './util.js';
+import { tr } from './i18n.js';
 import { state, hooks } from './state.js';
 import { toWgs, toL93 } from './geo.js';
 import { groundZ } from './ground.js';
@@ -161,7 +162,7 @@ const schedule = () => { if (panoOn && !raf) raf = requestAnimationFrame(() => {
 export function resetPeaks() { obsPick = null; near = []; $('pk-table') && ($('pk-table').innerHTML = ''); }
 
 export function initPeaks() {
-  pano = document.createElement('canvas'); pano.id = 'pano'; pano.hidden = true; document.body.append(pano);
+  pano = document.createElement('canvas'); pano.id = 'pano'; pano.hidden = true; pano.setAttribute('role', 'img'); pano.setAttribute('aria-label', tr('Panorama à 360° des sommets autour de la vue')); document.body.append(pano);
   $('pk-load').onclick = loadPeaks;
   $('pk-range').onchange = () => { range = +$('pk-range').value; refresh(); };
   $('pk-labels').onchange = () => { labels = $('pk-labels').checked; hooks.refresh(); };

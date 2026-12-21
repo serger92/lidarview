@@ -32,6 +32,8 @@
 </script>
 </head>
 <body>
+<a id="skip-link" class="skip-link" href="#map">Aller à la carte ou à la vue 3D</a>
+<h1 class="sr-only">LidarView</h1>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
@@ -62,7 +64,7 @@
   </defs>
 </svg>
 
-<div id="map"></div>
+<div id="map" role="main" aria-label="Carte"></div>
 <div id="viewer" tabindex="0" role="application" aria-label="Vue 3D du nuage de points : flèches pour tourner, + et - pour zoomer" hidden></div>
 <button id="btn-present-exit" class="btn glass" hidden title="Quitter le mode présentation (Échap)">Quitter la présentation</button>
 <aside id="addr-card" class="glass" role="dialog" aria-label="Fiche adresse" hidden><header><b id="addr-title"></b><button id="addr-close" class="btn icon" aria-label="Fermer">×</button></header><ul id="addr-rows" aria-live="polite"></ul><small>Données ouvertes indicatives : ne remplacent ni un certificat d'urbanisme ni un avis réglementaire.</small></aside>
@@ -78,8 +80,8 @@
   <div class="lp-head"><b>Documentation</b><input id="doc-q" type="search" placeholder="Rechercher dans la documentation" aria-label="Rechercher dans la documentation"><button id="doc-close" class="btn icon" title="Fermer" aria-label="Fermer">✕</button></div>
   <div class="doc-cols"><nav id="doc-toc" aria-label="Sommaire"></nav><div id="doc-body"></div></div>
 </div>
-<div id="welcome" class="glass" role="dialog" aria-live="polite" hidden>
-  <div class="lp-head"><b>Par où commencer ?</b><button id="welcome-close" class="btn icon" title="Masquer" aria-label="Masquer">✕</button></div>
+<div id="welcome" class="glass" role="dialog" aria-labelledby="welcome-title" aria-live="polite" hidden>
+  <div class="lp-head"><b id="welcome-title">Par où commencer ?</b><button id="welcome-close" class="btn icon" title="Masquer" aria-label="Masquer">✕</button></div>
   <ol>
     <li>Zoome sur la carte (niveau 13 ou plus) : les dalles LiDAR HD apparaissent en quadrillage bleu.</li>
     <li>Clique une dalle (Maj + clic pour en choisir plusieurs) : le nuage de points s'ouvre en 3D.</li>
@@ -92,7 +94,7 @@
 <span id="cmp-tag-a" class="cmp-tag">Nuage</span><span id="cmp-tag-b" class="cmp-tag">Orthophoto IGN</span>
 
 <div id="splash" aria-hidden="true">
-  <canvas id="splash-cv"></canvas>
+  <canvas id="splash-cv" aria-hidden="true"></canvas>
   <div class="sp-center">
     <div class="sp-mark"><i class="sp-ring"></i><i class="sp-ring r2"></i><img class="sp-logo" src="favicon.svg" alt=""></div>
     <h1 class="sp-title"><b>Lidar</b><span>View</span></h1>
@@ -100,6 +102,7 @@
     <div class="sp-bar"><i></i></div>
   </div>
 </div>
+<div id="notice" class="glass" role="status" aria-live="polite" hidden><span id="notice-t"></span><button id="notice-x" class="btn icon" type="button" aria-label="Fermer">✕</button></div>
 <div id="resume" class="glass" hidden><span id="resume-t"></span><button id="resume-go" class="btn primary" type="button">Reprendre</button><button id="resume-no" class="btn icon" type="button" title="Ignorer" aria-label="Ignorer">✕</button></div>
 <div id="film-cap" hidden><b id="film-cap-t"></b><span id="film-cap-s"></span></div>
 <header id="bar" class="glass">
@@ -115,6 +118,7 @@
   <span id="status" role="status" aria-live="polite">Zoome sur la carte (≥ 13) puis clique une dalle.</span>
   <time id="clock" aria-live="off"></time>
   <span id="offline-badge" class="badge" title="Pas de connexion : seuls les morceaux de dalles déjà lus sont disponibles" hidden>Hors ligne</span>
+  <span id="slow-badge" class="badge" title="Connexion lente ou économie de données : un budget de points plus bas charge plus vite" hidden>Connexion lente</span>
   <button id="btn-prefs" class="btn icon" title="Réglages : unités, accessibilité, hors ligne, usage"><svg class="ico"><use href="#i-gear"/></svg></button>
   <button id="btn-about" class="btn icon" title="À propos"><svg class="ico"><use href="#i-info"/></svg></button>
   <select id="lang" class="lang-select" aria-label="Langue / Language" title="Langue / Language"><option value="fr">FR</option><option value="en">EN</option></select>
@@ -151,7 +155,7 @@
 <details id="maplayers" class="glass card" open>
   <summary><svg class="ico"><use href="#i-layers"/></svg>Couches</summary>
   <div class="body">
-    <select id="base">
+    <select id="base" aria-label="Fond de carte">
       <option value="ortho">Orthophoto IGN</option>
       <option value="plan">Plan IGN</option>
       <option value="osm">OpenStreetMap</option>
@@ -304,7 +308,7 @@
       <label class="field" title="Gamma : plus petit éclaircit les tons moyens, plus grand les assombrit"><span>Courbe de tons</span><span class="inline"><output id="a3-gamma-v"></output><input id="a3-gamma" type="range" min="0.5" max="2" step="0.05" value="1"></span></label>
       <label class="field"><span>Rampe de couleurs</span><select id="a3-ramp"><option value="default">Par défaut</option><option value="turbo">Turbo</option><option value="viridis">Viridis</option><option value="magma">Magma</option><option value="gray">Gris</option></select></label>
       <label class="check" title="Fixe les altitudes (m) des extrémités de la rampe « Altitude »"><input id="a3-alt-on" type="checkbox"><span>Bornes d'altitude manuelles</span></label>
-      <div class="row"><input id="a3-alt-lo" class="text-in" type="number" step="1" placeholder="min"><input id="a3-alt-hi" class="text-in" type="number" step="1" placeholder="max"></div>
+      <div class="row"><input id="a3-alt-lo" aria-label="Altitude minimale de la rampe (m)" class="text-in" type="number" step="1" placeholder="min"><input id="a3-alt-hi" aria-label="Altitude maximale de la rampe (m)" class="text-in" type="number" step="1" placeholder="max"></div>
       <b class="adv-h">Filtres</b>
       <label class="check" title="Masque les points dont l'altitude est absurde (jusqu'à ±21 000 km dans certains fichiers) et recale les échelles de couleur et la vue"><input id="a3-outliers" type="checkbox" checked><span>Masquer les points aberrants</span></label>
       <small id="a3-outliers-info"></small>
@@ -339,7 +343,7 @@
   <details id="osm" open>
     <summary>Tracés en 3D</summary>
     <div class="body">
-      <select id="vec-source">
+      <select id="vec-source" aria-label="Source des tracés">
         <option value="ign">IGN BD TOPO</option>
         <option value="osm">OpenStreetMap</option>
       </select>
@@ -366,7 +370,7 @@
         <button class="btn" data-tool="flow" title="Où va l'eau d'un point, et d'où vient-elle (bassin versant)">Écoulement</button>
         <button class="btn" data-tool="los" title="Ligne de vue entre deux points : voit-on de l'un à l'autre ?">Ligne vue</button>
       </div>
-      <div id="vol-box" class="field" hidden>Altitude de référence <span class="inline"><input id="vol-ref" type="number" step="0.5" class="text-in" style="width:84px"> m</span></div>
+      <div id="vol-box" class="field" hidden>Altitude de référence <span class="inline"><input id="vol-ref" aria-label="Altitude de référence (m)" type="number" step="0.5" class="text-in" style="width:84px"> m</span></div>
       <div id="view-box" hidden>
         <label class="field">Hauteur de l'œil <span class="inline"><input id="view-h" type="number" min="0" max="100" step="0.1" value="1.7" class="text-in" style="width:64px"> m</span></label>
         <label class="field">Rayon <select id="view-r"><option value="250">250 m</option><option value="500" selected>500 m</option><option value="1000">1 000 m</option></select></label>
@@ -396,7 +400,7 @@
       <div id="flood-box" hidden>
         <label class="field" title="D'où vient l'eau : des plans d'eau (crue), du bord de la scène (mer : tout ce qui est sous le niveau et relié au bord), ou partout sous le niveau (cuvettes comprises)"><span>Source</span><select id="flood-src"><option value="water">Plans d'eau (crue)</option><option value="sea">Mer (relié au bord de la scène)</option><option value="all">Tout sous le niveau (cuvettes comprises)</option></select></label>
         <label class="field">Niveau <span class="inline"><b id="flood-label"></b></span></label>
-        <input id="flood-level" type="range" min="0" max="100" step="1" value="0">
+        <input id="flood-level" aria-label="Niveau de l'eau" type="range" min="0" max="100" step="1" value="0">
         <div class="row flood-stepper"><button id="flood-minus" class="btn" type="button" title="Baisse le niveau d'un pas" aria-label="Baisse le niveau d'un pas">−</button><span class="inline"><input id="flood-num" type="number" step="0.5" class="text-in" title="Niveau de l'eau : altitude en mètres" aria-label="Niveau de l'eau : altitude en mètres"> m</span><button id="flood-plus" class="btn" type="button" title="Monte le niveau d'un pas" aria-label="Monte le niveau d'un pas">+</button></div>
         <label class="field" title="Pas des boutons − et + et de l'animation"><span>Pas</span><select id="flood-step"><option value="0.1">0,1 m</option><option value="0.25">0,25 m</option><option value="0.5" selected>0,5 m</option><option value="1">1 m</option></select></label>
         <label class="field" title="Vitesse de l'animation de la montée"><span>Vitesse</span><select id="flood-speed"><option value="slow">Lente</option><option value="normal" selected>Normale</option><option value="fast">Rapide</option></select></label>
@@ -542,7 +546,7 @@
     <summary>Filtre d'altitude</summary>
     <div class="body">
       <div class="alt-head"><small>Altitude affichée</small><b id="alt-label"></b></div>
-      <canvas id="alt-hist" class="alt-hist" width="300" height="72" title="Glisse sur le graphique pour ne garder qu'une tranche d'altitude (double clic : tout afficher)"></canvas>
+      <canvas id="alt-hist" class="alt-hist" role="img" aria-label="Histogramme des altitudes des points" width="300" height="72" title="Glisse sur le graphique pour ne garder qu'une tranche d'altitude (double clic : tout afficher)"></canvas>
       <label class="field">Min <input id="alt-min" type="range" min="0" max="100" step="1" value="0"></label>
       <label class="field">Max <input id="alt-max" type="range" min="0" max="100" step="1" value="100"></label>
       <button id="alt-reset" class="btn" type="button" hidden>Tout afficher</button>
@@ -622,7 +626,7 @@
     <div class="body">
       <div class="row"><button id="trail-draw" class="btn primary" type="button" title="Clique des points au sol le long du chemin : dénivelé, pente et temps de marche">✎ Tracer le chemin</button><button id="trail-clear" class="btn" type="button">Effacer</button></div>
       <button id="trail-flight" class="btn" type="button" title="Reprend le parcours dessiné dans « Vol automatique »">Reprendre le tracé du vol</button>
-      <canvas id="trail-chart" class="alt-hist" width="300" height="110"></canvas>
+      <canvas id="trail-chart" class="alt-hist" role="img" aria-label="Profil d'altitude du tracé" width="300" height="110"></canvas>
       <small id="trail-info"></small>
       <table id="trail-table" class="about-table"></table>
     </div>
@@ -796,22 +800,22 @@
 </aside>
 <div id="panel-grip" role="separator" aria-orientation="vertical" title="Glisse pour redimensionner la barre d'outils (double-clic : taille d'origine)"></div>
 
-<dialog id="tilecard" class="glass">
-  <div class="about-head"><span class="logo"></span><div><b>Fiche de la dalle</b><small>Chiffres clés de ce qui est ouvert en 3D</small></div></div>
+<dialog id="tilecard" class="glass" aria-labelledby="tilecard-title">
+  <div class="about-head"><span class="logo"></span><div><b id="tilecard-title">Fiche de la dalle</b><small>Chiffres clés de ce qui est ouvert en 3D</small></div></div>
   <table class="about-table" id="tilecard-table"></table>
   <div id="tilecard-sources" class="about-note"></div>
   <button id="tilecard-close" class="btn primary" type="button">Fermer</button>
 </dialog>
 
-<dialog id="dvfcard" class="glass">
+<dialog id="dvfcard" class="glass" aria-labelledby="dvfcard-title">
   <div class="about-head"><span class="logo"></span><div><b id="dvfcard-title">Détail de la vente</b><small id="dvfcard-sub">Demande de valeurs foncières (DVF)</small></div></div>
   <table class="about-table" id="dvfcard-table"></table>
   <div id="dvfcard-sources" class="about-note"></div>
   <button id="dvfcard-close" class="btn primary" type="button">Fermer</button>
 </dialog>
 
-<dialog id="keys" class="glass">
-  <div class="about-head"><span class="logo"></span><div><b>Raccourcis clavier</b><small>Actifs quand aucun champ de saisie n'est sélectionné</small></div></div>
+<dialog id="keys" class="glass" aria-labelledby="keys-title">
+  <div class="about-head"><span class="logo"></span><div><b id="keys-title">Raccourcis clavier</b><small>Actifs quand aucun champ de saisie n'est sélectionné</small></div></div>
   <table class="about-table keys-table">
     <tr><td><kbd>1</kbd> … <kbd>0</kbd></td><td>Sections du rail (vue 3D)</td></tr>
     <tr><td><kbd>S</kbd></td><td>Capture de la vue 3D</td></tr>
@@ -829,8 +833,8 @@
   <button id="keys-close" class="btn primary" type="button">Fermer</button>
 </dialog>
 
-<dialog id="prefs" class="glass">
-  <div class="about-head"><span class="logo"></span><div><b>Réglages</b><small>Unités, accessibilité, hors ligne et usage</small></div></div>
+<dialog id="prefs" class="glass" aria-labelledby="prefs-title">
+  <div class="about-head"><span class="logo"></span><div><b id="prefs-title">Réglages</b><small>Unités, accessibilité, hors ligne et usage</small></div></div>
   <h4 class="pref-h">Apparence</h4>
   <label class="row"><span>Thème</span><select id="pref-theme"><option value="dark">Sombre</option><option value="ocean">Océan</option><option value="forest">Forêt</option><option value="twilight">Crépuscule</option><option value="ember">Braise</option><option value="light">Clair</option><option value="mint">Menthe</option><option value="paper">Carte papier</option></select></label>
   <label class="row"><span>Taille du dock</span><select id="pref-dock"><option value="sm">Petit</option><option value="md">Normal</option><option value="lg">Grand</option></select></label>
@@ -843,10 +847,15 @@
   <label class="check"><input id="pref-big" type="checkbox"><span>Texte plus grand</span></label>
   <label class="check"><input id="pref-contrast" type="checkbox"><span>Contraste élevé</span></label>
   <label class="check"><input id="pref-calm" type="checkbox"><span>Réduire les animations</span></label>
+  <h4 class="pref-h">Fluidité</h4>
+  <label class="check" title="Sur un appareil lent, le budget de points baisse tout seul quand la vue 3D rame ou que la mémoire se remplit (il ne remonte jamais seul)"><input id="pref-perf-auto" type="checkbox"><span>Adapter la densité de points à l'appareil</span></label>
   <h4 class="pref-h">État de l'application</h4>
   <table class="about-table" id="status-table"></table>
   <h4 class="pref-h">Hors ligne</h4>
   <p id="offline-info" class="about-note"></p>
+  <p id="offline-view" class="about-note" role="status"></p>
+  <div class="row"><button id="pref-prefetch" class="btn" type="button">Précharger la zone visible</button><progress id="prefetch-progress" max="1" value="0" aria-label="Avancement du préchargement" hidden></progress></div>
+  <small id="prefetch-info" class="about-note" role="status"></small>
   <button id="pref-clear-cache" class="btn" type="button">Vider le cache hors ligne</button>
   <h4 class="pref-h">Usage (local à ce navigateur)</h4>
   <p id="usage-info" class="about-note"></p>
@@ -861,8 +870,8 @@
   <button id="prefs-close" class="btn primary" type="button">Fermer</button>
 </dialog>
 
-<dialog id="about" class="glass">
-  <div class="about-head"><span class="logo"></span><div><b>LidarView</b><small>Visualiseur des nuages de points LiDAR HD de l'IGN</small></div></div>
+<dialog id="about" class="glass" aria-labelledby="about-title">
+  <div class="about-head"><span class="logo"></span><div><b id="about-title">LidarView</b><small>Visualiseur des nuages de points LiDAR HD de l'IGN</small></div></div>
   <table class="about-table">
     <tr><td>Auteur</td><td id="about-author"></td></tr>
     <tr><td>Contact</td><td><a id="about-email"></a></td></tr>
@@ -886,7 +895,7 @@
     <button id="profile-keep" class="btn" title="Garde ce profil en orange pour le comparer au suivant (tracé du sol et pente moyenne)">Garder pour comparer</button>
     <button id="profile-close" class="btn icon" title="Fermer">✕</button>
   </div>
-  <canvas id="profile-canvas"></canvas>
+  <canvas id="profile-canvas" role="img" aria-label="Profil en long de la ligne mesurée"></canvas>
 </div>
 
 <script type="module" src="main.js"></script>

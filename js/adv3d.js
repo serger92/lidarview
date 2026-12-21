@@ -38,7 +38,7 @@ const FMT = { 'a3-fov': (v) => `${v}°`, 'a3-inertia': (v) => `${v} ms`, 'a3-zoo
   'a3-vegz': (v) => `×${(+v).toFixed(1)}`, 'a3-bldz': (v) => `×${(+v).toFixed(1)}`, 'a3-qfrac': (v) => `${Math.round(v * 100)} %` };
 
 let toneSvg = null, lastTone = '';
-export const toneFilter = () => `brightness(${adv.bright}) contrast(${adv.contrast}) saturate(${adv.sat})${adv.gamma !== 1 ? ' url(#a3-gamma)' : ''}`;
+export const toneFilter = () => `brightness(${adv.bright}) contrast(${adv.contrast}) saturate(${adv.sat})${adv.gamma !== 1 ? ' url(#a3-gamma-filter)' : ''}`;
 function applyTone() {
   const cv = state.deck?.canvas; if (!cv) return;
   const f = toneFilter(), plain = adv.bright === 1 && adv.contrast === 1 && adv.sat === 1 && adv.gamma === 1;
@@ -124,7 +124,7 @@ function sync() { // champs ← adv
 export function initAdv3d() {
   toneSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   toneSvg.setAttribute('width', 0); toneSvg.setAttribute('height', 0); toneSvg.style.position = 'absolute';
-  toneSvg.innerHTML = '<filter id="a3-gamma" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="gamma" exponent="1"/><feFuncG type="gamma" exponent="1"/><feFuncB type="gamma" exponent="1"/></feComponentTransfer></filter>';
+  toneSvg.innerHTML = '<filter id="a3-gamma-filter" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="gamma" exponent="1"/><feFuncG type="gamma" exponent="1"/><feFuncB type="gamma" exponent="1"/></feComponentTransfer></filter>';
   document.body.append(toneSvg);
   try { Object.assign(adv, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { /* ignore */ }
   adv.quality ||= false;

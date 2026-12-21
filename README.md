@@ -117,6 +117,10 @@ js/
   cinema.js       film cinématique : plan-séquence (spline Catmull-Rom), mode présentation, enregistrement WebM facultatif
   opendata.js     Données ouvertes : DVF, PLU, Géorisques, patrimoine, Natura 2000/ZNIEFF, Hub'Eau, DPE, population/SIRENE, CORINE, climat et air, transports, équipements, énergie, sols pollués, servitudes, archéologie, élections (présidentielle 2022, législatives 2024) (opendatacore.js : analyse des réponses)
   dvfcard.js      Fenêtre de détail d'une vente DVF (surfaces, pièces, parcelles, écart à la médiane, bâtiment LiDAR, surface cadastrale, liens source) et fiches DPE, risques, patrimoine
+  offlinecore.js  Préchargement des fonds de carte : tuiles d'une vue, URL, limite (240) et serveurs préchargeables (Géoplateforme seulement)
+  offline.js      Tuiles déjà en cache pour la vue, préchargement de la zone visible, pastille « Connexion lente »
+  perfcore.js     Classe d'appareil, budget de départ et plafond, paliers, gouverneur d'images par seconde (logique pure)
+  perf.js         Mesure des images par seconde pendant les gestes et réduction automatique du budget de points (jamais de hausse)
   address.js      Fiche adresse : clic sur la scène → bâtiment, relief, urbanisme, risques, ventes proches (addresscore.js : logique pure)
   buildable.js    Terrain constructible indicatif : note pente, bâti, zonage, servitudes, risques (buildui.js : affichage)
   grade.js        Pente maximale d'un profil en long
@@ -175,7 +179,7 @@ Le curseur de la souris est une flèche partout (barre de saisie dans les champs
 
 `manifest.webmanifest` et `icons/` rendent l'application installable. `sw.js` (à la racine) est un service worker : l'application et ses bibliothèques s'ouvrent sans réseau, et les morceaux de dalles déjà lus sont gardés (jusqu'à 4000 entrées, les plus anciennes sont retirées d'abord). Rien n'est exporté : c'est le cache du navigateur, qu'on peut vider dans Réglages. Les unités s'appliquent aux mesures, à l'échelle et à la fiche ; certains textes secondaires (par exemple l'info-bulle des courbes de niveau) restent en mètres. Les Réglages offrent aussi trois thèmes (sombre, clair, carte papier) et trois tailles du dock. L'écran des téléphones est géré par une mise en page adaptée (en-tête sur deux lignes, cartes repliées).
 
-Avec le serveur lancé : <http://localhost:8766/tests/> (206 tests). Ils couvrent le planificateur de chargement (budget, convergence, régression sur l'éviction),
+Avec le serveur lancé : <http://localhost:8766/tests/> (212 tests). Ils couvrent le planificateur de chargement (budget, convergence, régression sur l'éviction),
 la grille du sol et la pente, les courbes de niveau, la sélection de bâtiment (connexité et emprise), le soleil (solstices, heure légale) et les ombres, les volumes, la visibilité, l'échantillonnage de l'orthophoto, la géométrie (Lambert-93), les mesures, la fusion incrémentale (avec un test de
 performance), les lieux, les scènes, la recherche et les pavés. Ce qui touche à WebGL et au réseau est vérifié à la main dans le navigateur.
 

@@ -1,6 +1,6 @@
 // Carte 2D (MapLibre) : fonds, couches IGN, grille des dalles LiDAR HD, sélection multiple, coordonnées.
 import maplibregl from 'maplibre-gl';
-import { $, status, fmtLL, showCoords, esc } from './util.js';
+import { $, status, fmtLL, showCoords, esc, motionMs } from './util.js';
 import { gmapsOn, openGoogleMaps } from './gmaps.js';
 import { toL93, toWgs, tileBBox } from './geo.js';
 import { openTiles } from './loader.js';
@@ -155,7 +155,7 @@ const HOME_VIEW = { center: [2.35, 46.6], zoom: 5.5 };
 // Boussole de la carte : le cadran tourne avec la carte ; un clic remet le nord en haut
 class Compass {
   onAdd(m) {
-    const c = makeCompass(() => m.easeTo({ bearing: 0, pitch: 0, duration: 400 }), 'clic droit glissé (ou Ctrl + glisser) pour tourner la carte');
+    const c = makeCompass(() => m.easeTo({ bearing: 0, pitch: 0, duration: motionMs(400) }), 'clic droit glissé (ou Ctrl + glisser) pour tourner la carte');
     this.el = c.el; this.el.classList.add('maplibregl-ctrl');
     const update = () => c.set(-m.getBearing());
     m.on('rotate', update); m.on('load', update); update();
@@ -168,15 +168,15 @@ class NavPad {
   onAdd(m) {
     const pan = (dx, dy) => {
       const c = m.getCanvas();
-      m.panBy([dx * c.clientWidth * PAN_STEP, dy * c.clientHeight * PAN_STEP], { duration: 250 });
+      m.panBy([dx * c.clientWidth * PAN_STEP, dy * c.clientHeight * PAN_STEP], { duration: motionMs(250) });
     };
     // disposition 3 × 3 : [+] [▲] [−] / [◀] [⌂] [▶] / [ ] [▼] [ ]
     this.el = makePad([
-      ['zoom-in', 'plus', 'Zoom avant', () => m.zoomIn({ duration: 250 })],
+      ['zoom-in', 'plus', 'Zoom avant', () => m.zoomIn({ duration: motionMs(250) })],
       ['pan-up', 'up', 'Vers le nord', () => pan(0, -1)],
-      ['zoom-out', 'minus', 'Zoom arrière', () => m.zoomOut({ duration: 250 })],
+      ['zoom-out', 'minus', 'Zoom arrière', () => m.zoomOut({ duration: motionMs(250) })],
       ['pan-left', 'left', "Vers l'ouest", () => pan(-1, 0)],
-      ['home', 'home', "Vue d'ensemble de la France", () => m.flyTo({ ...HOME_VIEW, duration: 900 }), false],
+      ['home', 'home', "Vue d'ensemble de la France", () => m.flyTo({ ...HOME_VIEW, duration: motionMs(900) }), false],
       ['pan-right', 'right', "Vers l'est", () => pan(1, 0)],
       null,
       ['pan-down', 'down', 'Vers le sud', () => pan(0, 1)],

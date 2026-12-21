@@ -1,6 +1,9 @@
 // État de l'application : version, navigateur, mémoire, cache. Tout est lu localement, rien n'est envoyé.
 import { VERSION } from './version.js';
 import { getLang } from './i18n.js';
+import { perf, lastFps, deviceClassNow } from './perfcore.js';
+
+const netLabel = () => { const c = navigator.connection; if (!c) return null; return [c.effectiveType, c.saveData ? 'éco. de données' : null].filter(Boolean).join(', ') || null; };
 
 // Unités : o / Ko / Mo / Go en français, B / KB / MB / GB dans les autres langues
 export const fmtBytes = (n, lang = 'fr') => {
@@ -19,7 +22,9 @@ export function statusRows(e, lang = 'fr') {
   if (e.heapUsed != null) rows.push(['Mémoire de la page', fmtBytes(e.heapUsed, lang)]);
   rows.push(['Stockage du navigateur', e.usage != null && e.quota != null ? `${fmtBytes(e.usage, lang)} utilisés sur ${fmtBytes(e.quota, lang)}` : '—']);
   rows.push(['Cache hors ligne', e.sw ? 'actif' : 'pas encore actif']);
-  rows.push(['Connexion', e.online ? 'en ligne' : 'hors ligne']);
+  rows.push(['Connexion', e.online ? (e.net ? `en ligne (${e.net})` : 'en ligne') : 'hors ligne']);
+  if (e.devClass) rows.push(['Classe de l\'appareil', ({ low: 'modeste', mid: 'intermédiaire', high: 'performant' })[e.devClass] || e.devClass]);
+  rows.push(['Fluidité (derniers gestes)', e.fps != null ? `${Math.round(e.fps)} images/s` : 'pas encore mesurée']);
   return rows;
 }
 
@@ -34,9 +39,10 @@ function webglName() {
 const browserName = () => { const m = navigator.userAgent.match(/(Edg|Chrome|Firefox|Version)\/(\d+)/); return m ? `${({ Edg: 'Edge', Version: 'Safari' })[m[1]] || m[1]} ${m[2]}` : null; };
 
 export async function readEnv() {
+  deviceClassNow();
   let usage = null, quota = null;
   try { const est = await navigator.storage?.estimate?.(); usage = est?.usage ?? null; quota = est?.quota ?? null; } catch { /* non disponible */ }
-  return { version: VERSION, browser: browserName(), webgl: webglName(), cores: navigator.hardwareConcurrency ?? null, deviceMemory: navigator.deviceMemory ?? null, heapUsed: performance.memory?.usedJSHeapSize ?? null, usage, quota, sw: !!navigator.serviceWorker?.controller, online: navigator.onLine };
+  return { version: VERSION, browser: browserName(), webgl: webglName(), cores: navigator.hardwareConcurrency ?? null, deviceMemory: navigator.deviceMemory ?? null, heapUsed: performance.memory?.usedJSHeapSize ?? null, usage, quota, sw: !!navigator.serviceWorker?.controller, online: navigator.onLine, net: netLabel(), devClass: perf.cls, fps: lastFps() };
 }
 
 export async function renderStatus(table) {

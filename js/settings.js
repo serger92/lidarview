@@ -37,6 +37,6 @@ export function initSettings() {
   };
   if (layers.length || 'base' in s) (map.isStyleLoaded() ? applyLayers() : map.once('style.load', applyLayers)); // la carte doit avoir chargé son style
   document.addEventListener('input', (e) => { if (IDS.includes(e.target.id)) save(); });
-  document.addEventListener('change', (e) => { if (IDS.includes(e.target.id) || e.target.dataset?.layer) save(); });
+  document.addEventListener('change', (e) => { if (e.detail?.auto) return; if (IDS.includes(e.target.id) || e.target.dataset?.layer) save(); }); // « auto » : réduction automatique du budget, non mémorisée
   $('settings-reset').onclick = () => { localStorage.removeItem(KEY); location.reload(); };
 }

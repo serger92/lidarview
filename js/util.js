@@ -23,6 +23,8 @@ const SAFE = {
   17: [204, 121, 167], 64: [86, 180, 233], 65: [235, 235, 235],
 };
 let safePalette = false;
+// Durée d'animation : nulle quand « Réduire les animations » est active (réglage ou préférence du système)
+export const motionMs = (ms) => (document.documentElement.classList.contains('a11y-calm') ? 0 : ms);
 export const setSafePalette = (on) => { safePalette = !!on; };
 export const isSafePalette = () => safePalette;
 export const classInfo = (c) => {

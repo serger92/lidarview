@@ -10,6 +10,7 @@ import { NODE_CACHE } from './copcio.js'; // « copc-v3 » : nœuds de dalles ga
 import { clearMyData } from './mydata.js';
 import { tr } from './i18n.js';
 import { SERVICES } from './services.js';
+import { initOffline, renderOfflineView } from './offline.js';
 
 const A11Y = 'a11y';
 export function applyA11y(o) {
@@ -53,6 +54,7 @@ export function initPrefs() {
   const a = readA11y();
   $('pref-big').checked = !!a.big; $('pref-contrast').checked = !!a.contrast; $('pref-calm').checked = !!a.calm;
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches && a.calm === undefined) { $('pref-calm').checked = true; }
+  if (window.matchMedia?.('(prefers-contrast: more)').matches && a.contrast === undefined) { $('pref-contrast').checked = true; } // préférence du système, tant que l'utilisateur n'a pas choisi
   const onA11y = () => {
     const o = { big: $('pref-big').checked, contrast: $('pref-contrast').checked, calm: $('pref-calm').checked };
     applyA11y(o); try { localStorage.setItem(A11Y, JSON.stringify(o)); } catch { /* ignore */ }
@@ -72,12 +74,22 @@ export function initPrefs() {
   };
   // La liste des services est reconstruite à chaque ouverture : la langue est alors définitive
   const fillServices = () => { const svc = $('services-table'); svc.replaceChildren(); for (const s of SERVICES) { const a = svc.insertRow().insertCell(); const n = document.createElement('b'); n.textContent = tr(s.role); const h = document.createElement('small'); h.className = 'svc-host'; h.textContent = s.hosts; const d = document.createElement('small'); d.textContent = `${tr('Reçoit')} : ${tr(s.sent)}`; a.append(n, h, d); } };
-  $('btn-prefs').onclick = async () => { fillServices(); renderUsage(); renderStatus($('status-table')); $('offline-info').textContent = await offlineSummary(); dlg.showModal(); };
+  $('btn-prefs').onclick = async () => { fillServices(); renderUsage(); renderStatus($('status-table')); renderOfflineView(); $('offline-info').textContent = await offlineSummary(); dlg.showModal(); };
   $('prefs-close').onclick = () => dlg.close();
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   // pastille « hors ligne »
-  const net = () => { $('offline-badge').hidden = navigator.onLine; };
-  addEventListener('online', net); addEventListener('offline', net); net();
+  initOffline(); initSkipLink();
+}
+
+// Lien d'évitement : place le focus sur la vue 3D si elle est affichée, sinon sur la carte
+export function initSkipLink() {
+  const a = document.getElementById('skip-link');
+  if (!a) return;
+  a.addEventListener('click', (e) => {
+    e.preventDefault();
+    const v = document.getElementById('viewer'), t = v && !v.hidden ? v : document.querySelector('#map canvas');
+    t?.focus();
+  });
 }
 
 export function registerOffline() {

@@ -1,5 +1,6 @@
 // Bouton « Réinitialiser la carte » : fond, couches et sélection de dalles reviennent à leur état d'origine, et la carte à la vue par défaut (France entière, nord en haut).
 import { map } from './map.js';
+import { motionMs } from './util.js';
 
 const $ = (id) => document.getElementById(id);
 export const DEFAULT_VIEW = { center: [2.35, 46.6], zoom: 5.5, bearing: 0, pitch: 0 };
@@ -15,7 +16,7 @@ export function resetMap() {
   for (const el of document.querySelectorAll('#maplayers input[type=range]')) if (el.value !== el.defaultValue) { el.value = el.defaultValue; el.dispatchEvent(new Event('input', { bubbles: true })); fire(el); }
   if (!$('sel-clear').hidden) $('sel-clear').click(); // dalles sélectionnées
   map.stop();
-  map.flyTo({ ...DEFAULT_VIEW, duration: 900, essential: true });
+  map.flyTo({ ...DEFAULT_VIEW, duration: motionMs(900), essential: true });
 }
 
 export function initMapReset() { $('btn-mapreset').onclick = resetMap; }

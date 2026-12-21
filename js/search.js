@@ -1,6 +1,6 @@
 // Recherche de lieu (géocodeur de la Géoplateforme IGN) et « Ma position ».
 import maplibregl from 'maplibre-gl';
-import { $, status } from './util.js';
+import { $, status, motionMs } from './util.js';
 import { map } from './map.js';
 import { mergeResults } from './searchData.js';
 
@@ -41,7 +41,7 @@ function choose(i) {
   $('q').value = it.label;
   items = []; active = -1; render();
   placeMarker(it.center);
-  map.flyTo({ center: it.center, zoom: it.zoom, duration: 1200 });
+  map.flyTo({ center: it.center, zoom: it.zoom, duration: motionMs(1200) });
   status(`${it.label} — zoome à 13 ou plus pour voir les dalles LiDAR HD.`);
 }
 
@@ -63,7 +63,7 @@ function locate() {
     (p) => {
       const c = [p.coords.longitude, p.coords.latitude];
       placeMarker(c, '#2f81f7');
-      map.flyTo({ center: c, zoom: 15, duration: 1200 });
+      map.flyTo({ center: c, zoom: 15, duration: motionMs(1200) });
       status(`Position trouvée (± ${Math.round(p.coords.accuracy)} m).`);
     },
     (e) => status(e.code === 1 ? 'Position refusée : autorise la géolocalisation pour ce site.' : 'Position introuvable.'),

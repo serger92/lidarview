@@ -20,6 +20,7 @@ import { ignBucket as bucket, RATE } from './ratelimit.js';
 import { mergeIncremental, toStore } from './merge.js';
 import { adv } from './adv.js';
 import { applyOutliers } from './outliers.js';
+import { autoBudget, deviceClassNow } from './perfcore.js';
 
 const NWORKERS = Math.min(4, navigator.hardwareConcurrency || 2);
 const MIN_PX = [160, 100, 60, 36, 20]; // taille minimale d'un nœud à l'écran (px) selon le curseur « Détail »
@@ -101,7 +102,7 @@ export function openTiles(tiles, label) {
       recount(S); hooks.tilesChanged(); schedulePlan(0);
     };
   });
-  if (tiles.length > 1) $('budget').value = tiles.length >= 16 ? '15000000' : tiles.length >= 4 ? '6000000' : '2000000'; // budget adapté au nombre de dalles
+  if (tiles.length > 1) $('budget').value = String(autoBudget(tiles.length, deviceClassNow())); // budget adapté au nombre de dalles et à l'appareil
   setProgress(0.03);
   hooks.tilesChanged();
   plan(S); // premières ouvertures, autant que le seau à jetons le permet

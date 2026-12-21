@@ -1,5 +1,5 @@
 // Lieux enregistrés : mémorisés dans le navigateur (localStorage), pour retrouver facilement les endroits visités.
-import { $, status, fmtLL } from './util.js';
+import { $, status, fmtLL, motionMs } from './util.js';
 import { map } from './map.js';
 import { loadPlaces, savePlaces, addPlace, removePlace, renamePlace } from './placesData.js';
 
@@ -39,7 +39,7 @@ function save(name) {
 
 function go(p) {
   if ($('base').value !== p.base) { $('base').value = p.base; $('base').dispatchEvent(new Event('change')); }
-  map.flyTo({ center: p.center, zoom: p.zoom, duration: 1200 });
+  map.flyTo({ center: p.center, zoom: p.zoom, duration: motionMs(1200) });
 }
 
 function render() {
