@@ -3,6 +3,18 @@
 // Un MutationObserver traduit aussi les textes écrits plus tard par l'application ; chaque nœud garde son texte d'origine pour revenir au français.
 
 export const EN = {
+  'OpenStreetMap France': 'OpenStreetMap France',
+  'CyclOSM (vélo, sentiers)': 'CyclOSM (cycling, trails)',
+  'Carto sombre (nuit)': 'Carto dark (night)',
+  'Carto clair (sobre, pour superposer)': 'Carto light (neutral, for overlays)',
+  'Carto Voyager (plan clair et lisible)': 'Carto Voyager (clear, readable map)',
+  'Carte topographique Esri': 'Esri topographic map',
+  'Plan routier Esri': 'Esri street map',
+  'Satellite Esri (photos du monde)': 'Esri satellite (world imagery)',
+  'Autres fonds (sans clé)': 'Other base maps (no key needed)',
+  'Autres fonds de carte (sans clé)': 'Other base maps (no key needed)',
+  'Le sol est en cours d\'estimation : cette section sera prête dans quelques secondes.': 'The ground is being estimated: this section will be ready in a few seconds.',
+  'Détails': 'Details',
   'Aucune piscine détectée avec ces réglages.': 'No swimming pool detected with these settings.',
   'L\'orthophoto IGN ne répond pas : réessaie dans un instant.': 'The IGN orthophoto is not responding: try again in a moment.',
   'Scène trop étendue pour cette analyse : charge moins de dalles.': 'Scene too large for this analysis: load fewer tiles.',
@@ -1211,6 +1223,12 @@ export const PHRASES = [
   [' classés eau', ' classified as water'],
   [' · non contrôlé par le LiDAR', ' · not checked against LiDAR'],
   [' % · probable', ' % · likely'],
+  ['Dalles ouvertes', 'Tiles opened'],
+  ['Blocs reçus', 'Blocks received'],
+  ['Requêtes au serveur', 'Server requests'],
+  ['Blocs lus en cache', 'Blocks read from cache'],
+  ['Données reçues', 'Data received'],
+  ['Pauses du serveur', 'Server pauses'],
   [' à ', ' to '],
 ];
 

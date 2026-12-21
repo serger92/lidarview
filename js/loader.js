@@ -9,7 +9,7 @@
 // Messages worker → page : opened · fatal · chunk { id } · error { id, throttled } · done { batch, requests, bytes, cached } · throttled { waitMs }
 import { rememberTiles } from './recent.js';
 import { noteTileOpened } from './usage.js';
-import { makeTracker, loadLine, progressOf, pauseLine, newNet } from './loadstats.js';
+import { makeTracker, loadLine, progressOf, pauseLine, newNet, detailRows } from './loadstats.js';
 import { getLang } from './i18n.js';
 import { showLoadingPopup, hideLoadingPopup, popupProgress } from './loadingpopup.js';
 import { $, status, unionBox } from './util.js';
@@ -36,6 +36,11 @@ const tracker = makeTracker();
 export function setProgress(r, pts) {
   popupProgress(r);
   if (pts != null && !state.session?.pauseShown && $('loadpop-info')) $('loadpop-info').textContent = loadLine(tracker.update(performance.now(), pts, r), getLang() === 'fr' ? 'fr' : getLang());
+  const S = state.session, more = $('loadpop-more');
+  if (S && more && more.open) {
+    const lang = getLang() === 'fr' ? 'fr' : getLang(), tiles = [...S.tiles.values()];
+    $('loadpop-rows').innerHTML = detailRows({ net: S.net, tilesOpen: tiles.filter((t) => t.state === 'ready' || t.state === 'cache').length, tilesTotal: tiles.length, nodes: S.loadedCount }, lang).map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
+  }
   $('progress').hidden = false;
   $('progress').firstElementChild.style.width = Math.round(Math.min(Math.max(r, 0.03), 1) * 100) + '%';
 }

@@ -5,7 +5,7 @@ import { makePdf } from './pdfcore.js';
 import { tr } from './i18n.js';
 
 function credit() {
-  const base = $('base').value === 'osm' ? '© OpenStreetMap contributors' : '© IGN';
+  const v = $('base').value, base = v === 'osm' ? '© OpenStreetMap contributors' : { esri: '© Esri, Maxar', esristreet: '© Esri, HERE, Garmin, OSM', esritopo: '© Esri, HERE, Garmin, USGS, OSM', voyager: '© CARTO, OSM', cartolight: '© CARTO, OSM', cartodark: '© CARTO, OSM', cyclosm: '© CyclOSM, OSM', osmfr: '© OpenStreetMap France' }[v] || '© IGN';
   const c = map.getCenter();
   return `${base} — ${fmtLL(c.lat, c.lng)} · zoom ${map.getZoom().toFixed(1)}`;
 }

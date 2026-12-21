@@ -9,7 +9,7 @@ export const DOCS = {
 - **4. Analyser** : le rail d'icônes à gauche ouvre les outils (mesures, relief, bâtiments, données ouvertes…).
 
 La couche « Couverture LiDAR HD » montre où les données sont publiées. Le bouton **?** rouvre l'aide d'accueil en trois étapes ; le bouton **Documentation** ouvre cette page.` },
-    { id: 'map', title: 'La carte et les dalles', md: `- **Fonds** : orthophoto IGN, plan IGN, OpenStreetMap et photos aériennes anciennes (1950 à 2020) pour voir l'évolution d'un lieu.
+    { id: 'map', title: 'La carte et les dalles', md: `- **Fonds** : orthophoto IGN, plan IGN, OpenStreetMap et photos aériennes anciennes (1950 à 2020) pour voir l'évolution d'un lieu. Le groupe « Autres fonds de carte (sans clé) » ajoute le satellite, le plan routier et la carte topographique d'Esri, Carto (clair, sombre, Voyager), CyclOSM et OpenStreetMap France ; ils sont aussi proposés dans la vue comparée. Les cartes qui exigent une clé d'accès personnelle (HERE, Google, Mapbox…) ne sont pas incluses.
 - **Couches** : couverture LiDAR HD, cadastre, routes et chemins, voies ferrées, hydrographie, toponymes.
 - **Survol d'une dalle** : date d'acquisition, capteur et densité de points.
 - **Sélection multiple** : coche « Sélection multiple de dalles » (ou Maj + clic), choisis plusieurs dalles puis « Charger N dalles ». Le bouton **Quartier** charge la dalle ouverte et ses huit voisines (3 × 3 km).
@@ -118,7 +118,7 @@ Aucun compte, aucune publicité. Tes lieux, scènes et réglages restent dans to
 - **4. Analyse**: the icon rail on the left opens the tools (measures, relief, buildings, open data…).
 
 The "LiDAR HD coverage" layer shows where data is published. The **?** button reopens the three-step welcome help; the **Documentation** button opens this page.` },
-    { id: 'map', title: 'The map and tiles', md: `- **Base maps**: IGN orthophoto, IGN plan, OpenStreetMap and historical aerial photos (1950 to 2020) to see how a place changed.
+    { id: 'map', title: 'The map and tiles', md: `- **Base maps**: IGN orthophoto, IGN plan, OpenStreetMap and historical aerial photos (1950 to 2020) to see how a place changed. The "Other base maps (no key needed)" group adds Esri satellite, street and topographic maps, Carto (light, dark, Voyager), CyclOSM and OpenStreetMap France; they are also offered in the compare view. Maps that require a personal access key (HERE, Google, Mapbox…) are not included.
 - **Layers**: LiDAR HD coverage, cadastre, roads and paths, railways, hydrography, place names.
 - **Hovering a tile**: acquisition date, sensor and point density.
 - **Multiple selection**: tick "Multiple tile selection" (or Shift + click), pick tiles, then "Load N tiles". The **Neighbourhood** button loads the open tile and its eight neighbours (3 × 3 km).

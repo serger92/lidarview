@@ -69,6 +69,7 @@
   <p>Les cartes LiDAR HD sont lourdes (des dizaines de millions de points) : le chargement peut prendre de quelques secondes à une minute selon ta connexion. Tu peux déjà déplacer la caméra, la vue s'affine au fur et à mesure.</p>
   <div class="lp-track"><i id="loadpop-bar"></i></div>
   <div id="loadpop-info" class="lp-info"></div>
+  <details id="loadpop-more" class="lp-more"><summary>Détails</summary><table id="loadpop-rows" class="about-table"></table></details>
   <label class="check"><input id="loadpop-never" type="checkbox"><span>Ne plus afficher ce message</span></label>
 </div>
 <div id="doc" class="glass" role="dialog" aria-label="Documentation" hidden>
@@ -160,6 +161,16 @@
         <option value="h1980">Photos aériennes 1980-1995</option>
         <option value="h1965">Photos aériennes 1965-1980</option>
         <option value="h1950">Photos aériennes 1950-1965</option>
+      </optgroup>
+      <optgroup label="Autres fonds de carte (sans clé)">
+        <option value="esri">Satellite Esri (photos du monde)</option>
+        <option value="esristreet">Plan routier Esri</option>
+        <option value="esritopo">Carte topographique Esri</option>
+        <option value="voyager">Carto Voyager (plan clair et lisible)</option>
+        <option value="cartolight">Carto clair (sobre, pour superposer)</option>
+        <option value="cartodark">Carto sombre (nuit)</option>
+        <option value="cyclosm">CyclOSM (vélo, sentiers)</option>
+        <option value="osmfr">OpenStreetMap France</option>
       </optgroup>
     </select>
     <div class="sep"></div>

@@ -28,14 +28,33 @@ const RASTERS = {
   rail: wmts('TRANSPORTNETWORKS.RAILWAYS'),
   hydro: wmts('HYDROGRAPHY.HYDROGRAPHY'),
   names: wmts('GEOGRAPHICALNAMES.NAMES'),
+  // fonds sans clé d'accès (Esri, CARTO, OpenStreetMap France, CyclOSM) : des alternatives aux cartes commerciales qui exigent une clé
+  esri: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+  esristreet: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+  esritopo: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+  voyager: 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+  cartolight: 'https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
+  cartodark: 'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
+  cyclosm: 'https://a.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',
+  osmfr: 'https://a.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',
 };
-const BASES = ['ortho', 'plan', 'osm', 'h2016', 'h2011', 'h2006', 'h2000', 'h1980', 'h1965', 'h1950'];
+const EXTRA_META = {
+  esri: { maxzoom: 19, attribution: '© Esri, Maxar, Earthstar Geographics' },
+  esristreet: { maxzoom: 19, attribution: '© Esri, HERE, Garmin, OpenStreetMap contributors' },
+  esritopo: { maxzoom: 19, attribution: '© Esri, HERE, Garmin, USGS, OpenStreetMap contributors' },
+  voyager: { maxzoom: 20, attribution: '© CARTO, © OpenStreetMap contributors' },
+  cartolight: { maxzoom: 20, attribution: '© CARTO, © OpenStreetMap contributors' },
+  cartodark: { maxzoom: 20, attribution: '© CARTO, © OpenStreetMap contributors' },
+  cyclosm: { maxzoom: 20, attribution: '© CyclOSM, © OpenStreetMap contributors' },
+  osmfr: { maxzoom: 20, attribution: '© OpenStreetMap France, © les contributeurs d\'OpenStreetMap' },
+};
+const BASES = ['ortho', 'plan', 'osm', 'h2016', 'h2011', 'h2006', 'h2000', 'h1980', 'h1965', 'h1950', ...Object.keys(EXTRA_META)];
 
 export const map = new maplibregl.Map({
   container: 'map',
   style: {
     version: 8,
-    sources: Object.fromEntries(Object.entries(RASTERS).map(([k, u]) => [k, { type: 'raster', tiles: [u], tileSize: 256, maxzoom: k.startsWith('h') ? 18 : 19, attribution: k === 'osm' ? '© OpenStreetMap' : '© IGN' }])),
+    sources: Object.fromEntries(Object.entries(RASTERS).map(([k, u]) => [k, { type: 'raster', tiles: [u], tileSize: 256, maxzoom: EXTRA_META[k]?.maxzoom ?? (k.startsWith('h') ? 18 : 19), attribution: EXTRA_META[k]?.attribution ?? (k === 'osm' ? '© OpenStreetMap' : '© IGN') }])),
     layers: Object.keys(RASTERS).map((k) => ({ id: k, type: 'raster', source: k, layout: { visibility: k === 'ortho' || k === 'lidar' ? 'visible' : 'none' }, paint: k === 'lidar' ? { 'raster-opacity': 0.35 } : {} })),
   },
   center: [2.35, 46.6],

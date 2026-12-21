@@ -488,6 +488,10 @@ body:has(#viewer[hidden]) #scalebar { display: none; }
 #loadpop[hidden] { display: none; }
 #loadpop p { margin: 8px 0 10px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
 #loadpop .lp-head { display: flex; align-items: center; gap: 10px; }
+#loadpop .lp-more { margin: 2px 0 8px; font-size: 12px; }
+#loadpop .lp-more summary { cursor: pointer; color: var(--muted); }
+#loadpop .lp-more table { width: 100%; margin-top: 4px; }
+#loadpop .lp-more td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
 #loadpop .lp-head b { flex: 1; font-size: 14px; }
 #loadpop .lp-head .btn { width: 28px; height: 28px; min-width: 0; padding: 0; }
 .lp-spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border); border-top-color: var(--accent); animation: lp-rot .8s linear infinite; }
@@ -762,6 +766,7 @@ body:has(#viewer:not([hidden])) #resume { display: none; }
   #navpad3d .navpad .btn { min-width: 34px; min-height: 34px; }
   /* mini-carte réduite sous la barre, à droite (le bouton d'agrandissement reste disponible) */
   #minimap:not(.big) { width: 104px; height: 104px; top: 112px; bottom: auto; right: 6px; }
+  body:not(.panel-hidden) #minimap:not(.big) { display: none; } /* panneau ouvert : la mini-carte masquerait son coin haut droit (bouton d'aide de la section) */
   #rail { left: 6px; }
   #dock { bottom: 10px; }
   #doc { inset: 2vh 50% auto 50%; max-height: 94vh; width: calc(100vw - 12px); padding: 10px; }
@@ -849,3 +854,10 @@ details > summary:has(.sec-help)::after { margin-left: 0; }
 .pool-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #00e5ff; box-sizing: border-box; }
 .pool-dot.pool-possible { background: transparent; border: 2px solid #00e5ff; }
 #pool-sel { display: block; margin-top: 4px; }
+
+/* Note d'attente du sol dans les sections de la vue 3D */
+.sec-wait { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; padding: 7px 10px; border-radius: 8px; font-size: 12px; line-height: 1.4; color: var(--muted); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.sec-wait[hidden] { display: none; }
+.sec-wait .lp-spin { flex: 0 0 auto; width: 12px; height: 12px; }
+/* Écran tactile : cible de toucher confortable (≥ 32 px) pour le « ? » d'aide des sections */
+@media (pointer: coarse) { .sec-help { width: 32px; height: 32px; font-size: 14px; } }

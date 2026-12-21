@@ -36,6 +36,18 @@ export function progressOf({ loaded, inflight = 0, demand = 0, budget, total }, 
   const r = goal > 0 ? (loaded + inflight) / goal : 0;
   return Math.min(1, Math.max(floor, r));
 }
+// Détails de la fenêtre d'attente : une liste de [libellé, valeur] (tuiles ouvertes, blocs, requêtes, cache, refus du serveur, volume reçu)
+export const fmtMB = (b, locale = 'fr') => (b >= 1e9 ? (b / 1e9).toLocaleString(locale, { maximumFractionDigits: 2 }) + ' Go' : (b / 1e6).toLocaleString(locale, { maximumFractionDigits: b < 1e7 ? 1 : 0 }) + ' Mo');
+export function detailRows({ net, tilesOpen = 0, tilesTotal = 0, nodes = 0 }, locale = 'fr') {
+  const n = net || {}, rows = [];
+  if (tilesTotal > 1) rows.push(['Dalles ouvertes', `${tilesOpen} / ${tilesTotal}`]);
+  rows.push(['Blocs reçus', String(nodes)]);
+  rows.push(['Requêtes au serveur', String(n.requests || 0)]);
+  if (n.cached) rows.push(['Blocs lus en cache', String(n.cached)]);
+  rows.push(['Données reçues', fmtMB(n.bytes || 0, locale)]);
+  if (n.throttled) rows.push(['Pauses du serveur', String(n.throttled)]);
+  return rows;
+}
 // Message d'état pendant la pause imposée par le serveur (429 ou 503)
 export const pauseLine = (ms) => `Serveur de l'IGN saturé : reprise dans ${Math.max(1, Math.floor(ms / 1000))} s…`;
 // Compteurs réseau d'une session (state.session.net) : alimentés par les messages « opened », « done » et « throttled » des workers
