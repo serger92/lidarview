@@ -524,13 +524,13 @@ html.night #viewer canvas, html.night #viewer2 canvas { filter: brightness(.78) 
 .lum .inline span { width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
 
 /* ---------- Réglages, fiche de dalle, hors ligne, dernières dalles ---------- */
-#prefs, #tilecard { color: var(--text); border: 1px solid var(--border); border-radius: 16px; padding: 22px 24px; width: min(420px, 92vw); margin: auto; max-height: 90vh; overflow-y: auto; }
-#prefs::backdrop, #tilecard::backdrop { background: rgba(8, 10, 16, .5); backdrop-filter: blur(3px); }
-#prefs .btn, #tilecard .btn { width: 100%; margin-top: 6px; }
+#prefs, #tilecard, #dvfcard { color: var(--text); border: 1px solid var(--border); border-radius: 16px; padding: 22px 24px; width: min(420px, 92vw); margin: auto; max-height: 90vh; overflow-y: auto; }
+#prefs::backdrop, #tilecard::backdrop, #dvfcard::backdrop { background: rgba(8, 10, 16, .5); backdrop-filter: blur(3px); }
+#prefs .btn, #tilecard .btn, #dvfcard .btn { width: 100%; margin-top: 6px; }
 #prefs .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0; } #prefs .row select { flex: 0 0 150px; }
 #prefs .check { display: flex; margin: 4px 0; }
 .pref-h { margin: 14px 0 4px; font-size: 12px; letter-spacing: .3px; text-transform: uppercase; color: var(--muted); }
-#tilecard-sources { display: flex; flex-direction: column; gap: 3px; } #tilecard-sources a { color: var(--accent); text-decoration: none; }
+#tilecard-sources, #dvfcard-sources { display: flex; flex-direction: column; gap: 3px; } #tilecard-sources a, #dvfcard-sources a { color: var(--accent); text-decoration: none; }
 .badge { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #b45309; color: #fff; white-space: nowrap; }
 .recent-item { width: 100%; justify-content: flex-start; margin-top: 4px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -894,3 +894,9 @@ details > summary:has(.sec-help)::after { margin-left: 0; }
 .svc-table td { padding: 5px 0; border-bottom: 1px solid var(--border); }
 .svc-table td small { display: block; color: var(--muted); font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; }
 .svc-table .svc-host { font-family: ui-monospace, Menlo, monospace; font-size: 10px; opacity: .8; }
+
+/* Bouton « Détails » d'une vente DVF dans la liste des données ouvertes */
+.od-detail { margin-left: auto; font: inherit; font-size: 11px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--accent); cursor: pointer; }
+.od-detail:hover { background: var(--accent); color: #fff; }
+#dvfcard-table td:first-child { color: var(--muted); padding-right: 14px; }
+#dvfcard { width: min(480px, 92vw); }

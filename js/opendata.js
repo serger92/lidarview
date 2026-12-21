@@ -9,6 +9,7 @@ import { groundZ } from './ground.js';
 import { focusView } from './render.js';
 import { tr } from './i18n.js';
 import * as C from './opendatacore.js';
+import { openDvf } from './dvfcard.js';
 
 const OVERPASS = ['https://overpass.openstreetmap.fr/api/interpreter', 'https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -41,12 +42,12 @@ async function loadDvf(box) {
   for (const r of res) {
     for (let page = 1; page <= 6; page++) {
       const j = await getJson(`https://tabular-api.data.gouv.fr/api/resources/${r.id}/data/?` + q({ page_size: 200, page, longitude__greater: box.w, longitude__less: box.e, latitude__greater: box.s, latitude__less: box.n }));
-      rows.push(...j.data); if (j.data.length < 200) break;
+      for (const d of j.data) { d._res = r.id; d._rt = r.title; rows.push(d); } if (j.data.length < 200) break;
       if (page === 6) cut = true;
     }
   }
   const list = C.groupDvf(rows), S = C.dvfSummary(list);
-  const items = list.map((m) => ({ lon: m.lon, lat: m.lat, color: Number.isFinite(m.ppm2) ? C.priceColor(m.ppm2) : [170, 170, 190], label: m.value >= 1e6 ? `${(m.value / 1e6).toFixed(1)} M€` : `${Math.round(m.value / 1000)} k€`, text: `${m.date} · ${m.type} · ${eur(m.value)}${Number.isFinite(m.ppm2) ? ` · ${L(Math.round(m.ppm2))} €/m²` : ''}${m.address ? ' · ' + m.address : ''}` }));
+  const items = list.map((m) => ({ dvf: m.detail, lon: m.lon, lat: m.lat, color: Number.isFinite(m.ppm2) ? C.priceColor(m.ppm2) : [170, 170, 190], label: m.value >= 1e6 ? `${(m.value / 1e6).toFixed(1)} M€` : `${Math.round(m.value / 1000)} k€`, text: `${m.date} · ${m.type} · ${eur(m.value)}${Number.isFinite(m.ppm2) ? ` · ${L(Math.round(m.ppm2))} €/m²` : ''}${m.address ? ' · ' + m.address : ''}` }));
   return { items, info: S.n ? `${L(S.n)} ventes${cut ? ' (liste partielle : zone très dense)' : ''} (${res.map((r) => r.title.replace('DVF ', '')).join(', ')})` + (S.nPpm ? ` · prix médian ${L(Math.round(S.median))} €/m² (entre ${L(Math.round(S.q1))} et ${L(Math.round(S.q3))} pour la moitié centrale, ${S.nPpm} logements)` + (C.dvfByYear(list).length > 1 ? ' · par année : ' + C.dvfByYear(list).map((y) => `${y.year} : ${L(Math.round(y.median))} €/m²`).join(' · ') : '') : '') : 'Aucune vente enregistrée sur cette emprise.', gradient: 'linear-gradient(90deg, rgb(60,120,220), rgb(80,200,160), rgb(250,220,70), rgb(240,130,60), rgb(220,50,60))', legend: ['1 500 €/m²', '9 000 €/m²'], summary: S };
 }
 async function loadPlu(box) {
@@ -356,6 +357,7 @@ function rowFor(src, it) {
   const title = document.createElement('span'); title.className = 'od-title'; title.textContent = parts[0]; main.append(title);
   li.append(main);
   if (parts.length > 1) { const meta = document.createElement('div'); meta.className = 'od-meta'; for (const p of parts.slice(1)) { const s = document.createElement('span'); s.textContent = p; meta.append(s); } li.append(meta); }
+  if (it.dvf) { const b = document.createElement('button'); b.type = 'button'; b.className = 'od-detail'; b.textContent = tr('Détails'); b.title = tr('Surface, pièces, parcelles et lien vers la source DVF'); b.onclick = (e) => { e.stopPropagation(); openDvf(it.dvf); }; b.onkeydown = (e) => e.stopPropagation(); main.append(b); }
   if (!src.listOnly) {
     li.title = tr('Centrer la vue ici'); li.tabIndex = 0; li.setAttribute('role', 'button');
     const go = () => { const p = prep(it); if (p) focusView({ x: p.c[0], y: p.c[1], z: p.c[2] }); };

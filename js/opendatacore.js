@@ -17,15 +17,18 @@ export function groupDvf(rows) {
   for (const r of rows) {
     if (r.nature_mutation !== 'Vente' || !Number.isFinite(num(r.longitude)) || !Number.isFinite(num(r.latitude))) continue;
     let m = by.get(r.id_mutation);
-    if (!m) by.set(r.id_mutation, m = { id: r.id_mutation, date: r.date_mutation, value: num(r.valeur_fonciere), lon: num(r.longitude), lat: num(r.latitude), address: [r.adresse_numero, r.adresse_nom_voie].filter(Boolean).join(' '), types: new Set(), built: 0, land: 0, seen: new Set() });
+    if (!m) by.set(r.id_mutation, m = { id: r.id_mutation, date: r.date_mutation, value: num(r.valeur_fonciere), lon: num(r.longitude), lat: num(r.latitude), address: [r.adresse_numero, r.adresse_nom_voie].filter(Boolean).join(' '), types: new Set(), built: 0, land: 0, seen: new Set(), locals: [], lands: [], parcels: new Set(), lots: r.nombre_lots, commune: r.nom_commune, cp: r.code_postal, res: r._res, resTitle: r._rt });
     const key = `${r.id_parcelle}|${r.type_local}|${r.surface_reelle_bati}|${r.lot1_numero}`; if (m.seen.has(key)) continue; m.seen.add(key);
     if (r.type_local) m.types.add(r.type_local);
+    if (r.id_parcelle) m.parcels.add(r.id_parcelle);
+    if (r.type_local) m.locals.push({ type: r.type_local, surface: num(r.surface_reelle_bati) || 0, rooms: num(r.nombre_pieces_principales) || 0, carrez: [1, 2, 3, 4, 5].map((i) => num(r['lot' + i + '_surface_carrez'])).filter((v) => v > 0) });
+    else if (num(r.surface_terrain) > 0) m.lands.push({ nature: r.nature_culture || 'Terrain', surface: num(r.surface_terrain) });
     if (['Maison', 'Appartement'].includes(r.type_local)) m.built += num(r.surface_reelle_bati) || 0;
     m.land += num(r.surface_terrain) || 0;
   }
   return [...by.values()].filter((m) => m.value > 0).map((m) => {
     const hab = m.types.has('Maison') || m.types.has('Appartement'), ppm2 = hab && m.built > 8 ? m.value / m.built : NaN;
-    return { id: m.id, date: m.date, value: m.value, lon: m.lon, lat: m.lat, address: m.address, type: [...m.types].join(' + ') || 'Terrain', built: m.built, land: m.land, ppm2 };
+    return { id: m.id, date: m.date, value: m.value, lon: m.lon, lat: m.lat, address: m.address, type: [...m.types].join(' + ') || 'Terrain', built: m.built, land: m.land, ppm2, detail: { id: m.id, date: m.date, value: m.value, address: m.address, commune: m.commune, cp: m.cp, locals: m.locals, lands: m.lands, parcels: [...m.parcels], lots: m.lots, res: m.res, resTitle: m.resTitle, lon: m.lon, lat: m.lat, built: m.built, land: m.land, ppm2 } };
   }).sort((a, b) => (a.date < b.date ? 1 : -1));
 }
 export function dvfSummary(list) {
