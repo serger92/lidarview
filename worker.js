@@ -2,14 +2,14 @@
 // Protocole : « open » → « opened » | « fatal » ; « load » (lot de nœuds contigus : une seule requête) → « chunk » | « error » par nœud puis « done » ;
 // « cancel » annule réellement la requête d'un lot ; « throttled » prévient la page à chaque 429/503 (c'est elle qui tient la cadence et relance).
 // L'en-tête et la hiérarchie des dalles sont gardés dans IndexedDB, les nœuds lus (octets compressés) dans le cache « copc-v3 » : relecture sans réseau.
-import { Copc } from 'https://esm.sh/copc@0.0.9';
-import * as LazPerfModule from 'https://esm.sh/laz-perf@0.0.7';
+import { Copc } from './vendor/esm/copc@0.0.9__bundle_target=es2022.mjs';
+import * as LazPerfModule from './vendor/esm/laz-perf@0.0.7__bundle_target=es2022.mjs';
 import { NODE_CACHE, MAX_NODES, HEAD_LEN, TAIL_MAX, IDLE_MS, THROTTLE_MS, RETRY_MS, nodeKey, cacheable, purgeCount, httpKind, lengthOk, byOffset, spanOf, sliceNode, subGetter, tailInfo, evlrWalk, blockSlice } from './js/copcio.js';
 
 const createLazPerf = LazPerfModule.createLazPerf ?? LazPerfModule.default;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let lazPerfP = null; // décodeur LAZ (wasm) : un échec de chargement (réseau) n'est pas gardé, le lot suivant réessaie
-const lazPerfReady = () => (lazPerfP ??= Promise.resolve().then(() => createLazPerf({ locateFile: (f) => 'https://unpkg.com/laz-perf@0.0.7/lib/' + f })).catch((e) => { lazPerfP = null; throw e; }));
+const lazPerfReady = () => (lazPerfP ??= Promise.resolve().then(() => createLazPerf({ locateFile: (f) => new URL('./vendor/' + f, import.meta.url).href })).catch((e) => { lazPerfP = null; throw e; }));
 lazPerfReady().catch(() => {}); // chargé dès le démarrage, en parallèle de la première ouverture
 const tiles = new Map(); // tileId → Promise<{ source, copc, nodes, fromCache, requests }>
 const batches = new Map(); // numéro de lot → AbortController (message « cancel »)

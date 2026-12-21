@@ -12,22 +12,22 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="LidarView">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://esm.sh https://unpkg.com; worker-src 'self' blob: https://esm.sh https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https://data.geopf.fr https://www.georisques.gouv.fr https://tile.openstreetmap.org https://a.tile.openstreetmap.fr https://a.tile-cyclosm.openstreetmap.fr https://tile.opentopomap.org https://server.arcgisonline.com; connect-src 'self' blob: data: https://tile.openstreetmap.org https://a.tile.openstreetmap.fr https://a.tile-cyclosm.openstreetmap.fr https://tile.opentopomap.org https://server.arcgisonline.com https://esm.sh https://unpkg.com https://data.geopf.fr https://apicarto.ign.fr https://georisques.gouv.fr https://www.georisques.gouv.fr https://hubeau.eaufrance.fr https://data.ademe.fr https://geo.api.gouv.fr https://recherche-entreprises.api.gouv.fr https://www.data.gouv.fr https://tabular-api.data.gouv.fr https://static.data.gouv.fr https://overpass.openstreetmap.fr https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee https://api.open-meteo.com https://archive-api.open-meteo.com https://air-quality-api.open-meteo.com; font-src 'self' data:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr https://www.georisques.gouv.fr https://tile.openstreetmap.org https://a.tile.openstreetmap.fr https://a.tile-cyclosm.openstreetmap.fr https://tile.opentopomap.org https://server.arcgisonline.com; connect-src 'self' blob: data: https://tile.openstreetmap.org https://a.tile.openstreetmap.fr https://a.tile-cyclosm.openstreetmap.fr https://tile.opentopomap.org https://server.arcgisonline.com https://data.geopf.fr https://apicarto.ign.fr https://georisques.gouv.fr https://www.georisques.gouv.fr https://hubeau.eaufrance.fr https://data.ademe.fr https://geo.api.gouv.fr https://recherche-entreprises.api.gouv.fr https://www.data.gouv.fr https://tabular-api.data.gouv.fr https://static.data.gouv.fr https://overpass.openstreetmap.fr https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee https://api.open-meteo.com https://archive-api.open-meteo.com https://air-quality-api.open-meteo.com; font-src 'self' data:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>
   // Thème appliqué avant le premier affichage pour éviter un flash
   document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';
   performance.setResourceTimingBufferSize?.(3000); // la liste des fichiers chargés sert au cache hors ligne de la première visite
 </script>
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">
 { "imports": {
-  "maplibre-gl": "https://esm.sh/maplibre-gl@4.7.1",
-  "deck.gl": "https://esm.sh/deck.gl@9.4.2",
-  "copc": "https://esm.sh/copc@0.0.9",
-  "laz-perf": "https://esm.sh/laz-perf@0.0.7",
-  "proj4": "https://esm.sh/proj4@2.12.1"
+  "maplibre-gl": "./vendor/esm/maplibre-gl@4.7.1__bundle_target=es2022.mjs",
+  "deck.gl": "./vendor/esm/deck.gl@9.4.2__bundle_target=es2022.mjs",
+  "copc": "./vendor/esm/copc@0.0.9__bundle_target=es2022.mjs",
+  "laz-perf": "./vendor/esm/laz-perf@0.0.7__bundle_target=es2022.mjs",
+  "proj4": "./vendor/esm/proj4@2.12.1__bundle_target=es2022.mjs"
 } }
 </script>
 </head>
@@ -844,6 +844,13 @@
   <h4 class="pref-h">Usage (local à ce navigateur)</h4>
   <p id="usage-info" class="about-note"></p>
   <button id="pref-clear-usage" class="btn" type="button">Effacer les statistiques</button>
+  <h4 class="pref-h">Services contactés</h4>
+  <p class="about-note">LidarView n'a pas de serveur : tout s'exécute dans ton navigateur. En revanche, les services publics ci-dessous reçoivent ton adresse IP et, selon la couche utilisée, la zone affichée.</p>
+  <table class="about-table svc-table" id="services-table"></table>
+  <h4 class="pref-h">Mes données</h4>
+  <p class="about-note">Lieux et scènes enregistrés, dernière scène, historique, réglages, statistiques et caches hors ligne : tout reste dans ce navigateur. Ce bouton efface tout, sans retour possible.</p>
+  <button id="pref-clear-all" class="btn" type="button">Effacer toutes mes données</button>
+  <small id="pref-clear-all-info" class="about-note" role="status"></small>
   <button id="prefs-close" class="btn primary" type="button">Fermer</button>
 </dialog>
 

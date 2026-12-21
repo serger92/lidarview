@@ -69,7 +69,7 @@ async function mapFirst(req) {
   if (r.ok && r.status !== 206 && /^image\//i.test(r.headers.get('content-type') || '')) cache.put(req, r.clone()).then(async () => { if (++mapPuts % 50 === 0) { const ks = await cache.keys(); for (let i = 0; i < ks.length - MAX_MAPS; i++) await cache.delete(ks[i]); } }).catch(() => {});
   return r;
 }
-const isTile = (u) => (u.hostname === 'data.geopf.fr' && /wmts/i.test(u.pathname) && /GetTile/i.test(u.search)) || /^(tile\.openstreetmap\.org|tile\.opentopomap\.org|[abc]\.tile\.openstreetmap\.org)$/.test(u.hostname);
+const isTile = (u) => (u.hostname === 'data.geopf.fr' && /wmts/i.test(u.pathname) && /GetTile/i.test(u.search)) || /^(tile\.openstreetmap\.org|tile\.opentopomap\.org|[abc]\.tile\.openstreetmap\.org|[abc]\.tile\.openstreetmap\.fr|[abc]\.tile-cyclosm\.openstreetmap\.fr)$/.test(u.hostname) || (u.hostname === 'server.arcgisonline.com' && /\/MapServer\/tile\//.test(u.pathname));
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;

@@ -1,0 +1,3 @@
+/* esm.sh - wkt-parser@1.9.0/util */
+var r=.017453292519943295;function l(e){return e*r}function i(e){return/^(equirectangular|equidistant[ _]cylindrical)/i.test(e||"")}function n(e){let a=(e.projName||"").toLowerCase().replace(/_/g," ");e.long0===void 0&&e.longc!==void 0&&(e.long0=e.longc),!e.lat_ts&&e.lat1&&(a==="stereographic south pole"||a==="polar stereographic (variant b)")?(e.lat0=l(e.lat1>0?90:-90),e.lat_ts=e.lat1,delete e.lat1):!e.lat_ts&&e.lat0&&(a==="polar stereographic"||a==="polar stereographic (variant a)")?(e.lat_ts=e.lat0,e.lat0=l(e.lat0>0?90:-90),delete e.lat1):e.lat_ts===void 0&&e.lat1!==void 0&&i(e.projName)&&(e.lat_ts=e.lat1,delete e.lat1)}export{n as applyProjectionDefaults,l as d2r,i as isEquidistantCylindrical};
+//# sourceMappingURL=util.mjs.map

@@ -7,6 +7,9 @@ import { state, hooks } from './state.js';
 import { applyTheme } from './panel.js';
 import { renderStatus } from './status.js';
 import { NODE_CACHE } from './copcio.js'; // « copc-v3 » : nœuds de dalles gardés par worker.js
+import { clearMyData } from './mydata.js';
+import { tr } from './i18n.js';
+import { SERVICES } from './services.js';
 
 const A11Y = 'a11y';
 export function applyA11y(o) {
@@ -61,7 +64,15 @@ export function initPrefs() {
     $('offline-info').textContent = await offlineSummary();
   };
   $('pref-clear-usage').onclick = () => { resetUsage(); renderUsage(); };
-  $('btn-prefs').onclick = async () => { renderUsage(); renderStatus($('status-table')); $('offline-info').textContent = await offlineSummary(); dlg.showModal(); };
+  $('pref-clear-all').onclick = async () => {
+    if (!confirm(tr('Effacer définitivement les lieux, scènes, réglages, statistiques et caches enregistrés dans ce navigateur ? Cette action est irréversible.'))) return;
+    const r = await clearMyData();
+    $('pref-clear-all-info').textContent = `${tr('Données effacées')} (${r.keys} ${tr('entrées')}, ${r.caches} ${tr('caches')}). ${tr('Rechargement…')}`;
+    setTimeout(() => location.reload(), 900);
+  };
+  // La liste des services est reconstruite à chaque ouverture : la langue est alors définitive
+  const fillServices = () => { const svc = $('services-table'); svc.replaceChildren(); for (const s of SERVICES) { const a = svc.insertRow().insertCell(); const n = document.createElement('b'); n.textContent = tr(s.role); const h = document.createElement('small'); h.className = 'svc-host'; h.textContent = s.hosts; const d = document.createElement('small'); d.textContent = `${tr('Reçoit')} : ${tr(s.sent)}`; a.append(n, h, d); } };
+  $('btn-prefs').onclick = async () => { fillServices(); renderUsage(); renderStatus($('status-table')); $('offline-info').textContent = await offlineSummary(); dlg.showModal(); };
   $('prefs-close').onclick = () => dlg.close();
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   // pastille « hors ligne »

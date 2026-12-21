@@ -889,3 +889,8 @@ details > summary:has(.sec-help)::after { margin-left: 0; }
 .sec-wait .lp-spin { flex: 0 0 auto; width: 12px; height: 12px; }
 /* Écran tactile : cible de toucher confortable (≥ 32 px) pour le « ? » d'aide des sections */
 @media (pointer: coarse) { .sec-help { width: 32px; height: 32px; font-size: 14px; } }
+
+/* Réglages : liste des services contactés */
+.svc-table td { padding: 5px 0; border-bottom: 1px solid var(--border); }
+.svc-table td small { display: block; color: var(--muted); font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; }
+.svc-table .svc-host { font-family: ui-monospace, Menlo, monospace; font-size: 10px; opacity: .8; }

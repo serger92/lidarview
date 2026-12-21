@@ -38,7 +38,7 @@ const P = {
 const BY_ID = { adv3d: 'sliders', opendata: 'db', toponyms: 'label', pools: 'pool', massing: 'box', earthwork: 'dig', trail: 'trail', trees: 'tree', roofs: 'roof', terrainx: 'scan', landscape: 'land', walk: 'foot', lasso: 'lasso', peaks: 'peak', weather: 'cloud', osm: 'route', measure: 'ruler', analyses: 'building', reliefwater: 'waves', 'stats-card': 'bars', 'tiles-card': 'grid', terrain: 'mountain', sun: 'sun', altitude: 'updown', scenes3d: 'cube', tour: 'play', flight: 'plane', cut: 'slice' };
 export const iconFor = (id, index, last) => P[BY_ID[id] || (index === 0 ? 'eye' : last ? 'list' : 'dot')];
 
-const titleOf = (d) => { const s = d.querySelector(':scope > summary').cloneNode(true); s.querySelectorAll('small').forEach((x) => x.remove()); return s.textContent.trim(); };
+const titleOf = (d) => { const s = d.querySelector(':scope > summary').cloneNode(true); s.querySelectorAll('small, .sec-help').forEach((x) => x.remove()); return s.textContent.trim(); };
 
 export function initRail() {
   const panel = $('panel'), secs = [...panel.querySelectorAll(':scope > details')];

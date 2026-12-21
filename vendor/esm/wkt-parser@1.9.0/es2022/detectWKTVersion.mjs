@@ -1,0 +1,3 @@
+/* esm.sh - wkt-parser@1.9.0/detectWKTVersion */
+function i(n){let e=n.toUpperCase();return e.includes("PROJCRS")||e.includes("GEOGCRS")||e.includes("BOUNDCRS")||e.includes("VERTCRS")||e.includes("LENGTHUNIT")||e.includes("ANGLEUNIT")||e.includes("SCALEUNIT")?"WKT2":(e.includes("PROJCS")||e.includes("GEOGCS")||e.includes("LOCAL_CS")||e.includes("VERT_CS")||e.includes("UNIT"),"WKT1")}export{i as detectWKTVersion};
+//# sourceMappingURL=detectWKTVersion.mjs.map
