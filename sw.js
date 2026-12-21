@@ -1,7 +1,7 @@
 // Service worker : l'application, ses bibliothèques et les fonds de carte déjà vus s'ouvrent sans réseau (les morceaux de dalles déjà lus sont gardés par worker.js).
 // - fichiers de l'application : réseau d'abord (toujours à jour), cache en secours
 // - page de démarrage : réseau d'abord, rangée sans sa chaîne de requête pour se rouvrir hors ligne quelle que soit l'adresse (« ./ », index.html, ?source=pwa…)
-// - bibliothèques (esm.sh, unpkg.com : adresses versionnées) : cache d'abord
+// - bibliothèques : hébergées dans vendor/ (même origine), donc traitées comme les fichiers de l'application ; la branche « isLib » (esm.sh, unpkg.com) ne sert plus qu'aux anciennes installations
 // - dalles .copc.laz : jamais interceptées. worker.js range lui-même chaque nœud lu dans le cache « copc-v3 » (clé par nœud, indépendante
 //   du découpage des requêtes) et garde l'ouverture des dalles dans IndexedDB ; une plage rangée ici ne resservirait presque jamais.
 const APP = 'app-v1', LIBS = 'libs-v1', MAPS = 'maps-v1', MAX_MAPS = 3000;

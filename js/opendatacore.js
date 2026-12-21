@@ -28,8 +28,22 @@ export function groupDvf(rows) {
   }
   return [...by.values()].filter((m) => m.value > 0).map((m) => {
     const hab = m.types.has('Maison') || m.types.has('Appartement'), ppm2 = hab && m.built > 8 ? m.value / m.built : NaN;
-    return { id: m.id, date: m.date, value: m.value, lon: m.lon, lat: m.lat, address: m.address, type: [...m.types].join(' + ') || 'Terrain', built: m.built, land: m.land, ppm2, detail: { id: m.id, date: m.date, value: m.value, address: m.address, commune: m.commune, cp: m.cp, locals: m.locals, lands: m.lands, parcels: [...m.parcels], lots: m.lots, res: m.res, resTitle: m.resTitle, lon: m.lon, lat: m.lat, built: m.built, land: m.land, ppm2 } };
+    return { id: m.id, date: m.date, value: m.value, lon: m.lon, lat: m.lat, address: m.address, type: [...m.types].join(' + ') || 'Terrain', built: m.built, land: m.land, ppm2, detail: { type: [...m.types].join(' + ') || 'Terrain', rooms: Math.max(0, ...m.locals.map((l) => l.rooms)), id: m.id, date: m.date, value: m.value, address: m.address, commune: m.commune, cp: m.cp, locals: m.locals, lands: m.lands, parcels: [...m.parcels], lots: m.lots, res: m.res, resTitle: m.resTitle, lon: m.lon, lat: m.lat, built: m.built, land: m.land, ppm2 } };
   }).sort((a, b) => (a.date < b.date ? 1 : -1));
+}
+// Filtre des ventes : type (sous-chaîne du type), prix min/max (€), surface bâtie min (m²) et pièces min ; champ vide = pas de contrainte
+export function dvfFilter(f = {}) {
+  const num_ = (v) => (v === '' || v == null ? NaN : Number(v));
+  const type = f.type || '', pmin = num_(f.pmin), pmax = num_(f.pmax), smin = num_(f.smin), rmin = num_(f.rmin);
+  return (it) => {
+    const d = it.dvf; if (!d) return true;
+    if (type && !(type === 'Terrain' ? d.type === 'Terrain' : d.type.includes(type))) return false;
+    if (pmin > 0 && d.value < pmin) return false;
+    if (pmax > 0 && d.value > pmax) return false;
+    if (smin > 0 && !(d.built >= smin)) return false;
+    if (rmin > 0 && !(d.rooms >= rmin)) return false;
+    return true;
+  };
 }
 export function dvfSummary(list) {
   const p = list.map((m) => m.ppm2).filter(Number.isFinite).sort((a, b) => a - b);
@@ -237,3 +251,24 @@ export const walkMin = (m) => Math.max(1, Math.round(m / 80)); // 4,8 km/h
 // Libellés français des valeurs OpenStreetMap, pour les éléments sans nom
 export const OSM_LABEL = { school: 'École', kindergarten: 'Crèche', college: 'Collège', university: 'Université', library: 'Bibliothèque', hospital: 'Hôpital', clinic: 'Clinique', doctors: 'Cabinet médical', pharmacy: 'Pharmacie', dentist: 'Dentiste', marketplace: 'Marché', townhall: 'Mairie', post_office: 'Bureau de poste', police: 'Police', fire_station: 'Pompiers', supermarket: 'Supermarché', bakery: 'Boulangerie', convenience: 'Supérette', butcher: 'Boucherie', sports_centre: 'Centre sportif', swimming_pool: 'Piscine', stadium: 'Stade', playground: 'Aire de jeux', pitch: 'Terrain de sport', archaeological_site: 'Site archéologique', ruins: 'Ruines', megalith: 'Mégalithe', castle: 'Château', fort: 'Fort', tomb: 'Tombe', wayside_cross: 'Calvaire', monument: 'Monument' };
 export const osmLabel = (v) => OSM_LABEL[v] || v || '';
+
+// ---------- Fiches de détail (fenêtre) : lignes [libellé, valeur] et liens vers la source ----------
+const SAFE = /^[\w.-]{2,30}$/;
+export function dpeCard(d) {
+  const rows = [['Étiquette énergie (DPE)', d.label]]; if (d.ges) rows.push(['Étiquette climat (GES)', d.ges]);
+  if (d.address) rows.push(['Adresse', d.address]); if (d.kind) rows.push(['Type de bâtiment', d.kind]);
+  if (d.year) rows.push(['Année de construction', String(d.year)]); if (d.surface) rows.push(['Surface habitable', `${Math.round(d.surface)} m²`]);
+  if (d.conso) rows.push(['Consommation', `${Math.round(d.conso)} kWh/m²/an`]); if (d.date) rows.push(['Date du diagnostic', String(d.date).slice(0, 10)]);
+  return { title: 'Détail du diagnostic', sub: 'Diagnostic de performance énergétique (ADEME)', rows, links: [['Jeu de données DPE (ADEME)', 'https://data.ademe.fr/datasets/dpe03existant'], ['Observatoire national des DPE (ADEME)', 'https://observatoire-dpe-audit.ademe.fr/']] };
+}
+export function riskCard(d) {
+  const rows = [[d.kind === 'cavite' ? 'Cavité souterraine' : 'Mouvement de terrain', d.text]]; if (d.id) rows.push(['Identifiant', String(d.id)]);
+  return { title: 'Détail du risque', sub: 'Géorisques (BRGM)', rows, links: [[d.kind === 'cavite' ? 'Cavités sur Géorisques' : 'Mouvements de terrain sur Géorisques', d.kind === 'cavite' ? 'https://www.georisques.gouv.fr/risques/cavites/donnees' : 'https://www.georisques.gouv.fr/risques/mouvements-de-terrain/donnees'], ['Géorisques', 'https://www.georisques.gouv.fr/']] };
+}
+export function heritageCard(d) {
+  const lv = { 1: 'Internationale', 2: 'Nationale', 3: 'Régionale' }[d.level] || d.level; const rows = [['Nom', d.name]];
+  if (lv) rows.push(['Niveau de protection', lv]); if (d.kind) rows.push(['Nature', d.kind]); if (d.ref) rows.push(['Référence', d.ref]);
+  const links = []; if (SAFE.test(d.ref || '') && /^PA/i.test(d.ref)) links.push(['Notice Mérimée (POP, ministère de la Culture)', `https://www.pop.culture.gouv.fr/notice/merimee/${d.ref}`]);
+  links.push(['Monuments historiques (data.gouv.fr)', 'https://www.data.gouv.fr/datasets/liste-des-immeubles-proteges-au-titre-des-monuments-historiques/'], ['Données OpenStreetMap (patrimoine)', 'https://wiki.openstreetmap.org/wiki/Key:heritage']);
+  return { title: 'Détail du monument', sub: 'Patrimoine protégé', rows, links };
+}

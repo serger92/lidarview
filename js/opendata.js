@@ -9,7 +9,7 @@ import { groundZ } from './ground.js';
 import { focusView } from './render.js';
 import { tr } from './i18n.js';
 import * as C from './opendatacore.js';
-import { openDvf } from './dvfcard.js';
+import { openDvf, openCard } from './dvfcard.js';
 
 const OVERPASS = ['https://overpass.openstreetmap.fr/api/interpreter', 'https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -48,7 +48,7 @@ async function loadDvf(box) {
   }
   const list = C.groupDvf(rows), S = C.dvfSummary(list);
   const items = list.map((m) => ({ dvf: m.detail, lon: m.lon, lat: m.lat, color: Number.isFinite(m.ppm2) ? C.priceColor(m.ppm2) : [170, 170, 190], label: m.value >= 1e6 ? `${(m.value / 1e6).toFixed(1)} M€` : `${Math.round(m.value / 1000)} k€`, text: `${m.date} · ${m.type} · ${eur(m.value)}${Number.isFinite(m.ppm2) ? ` · ${L(Math.round(m.ppm2))} €/m²` : ''}${m.address ? ' · ' + m.address : ''}` }));
-  return { items, info: S.n ? `${L(S.n)} ventes${cut ? ' (liste partielle : zone très dense)' : ''} (${res.map((r) => r.title.replace('DVF ', '')).join(', ')})` + (S.nPpm ? ` · prix médian ${L(Math.round(S.median))} €/m² (entre ${L(Math.round(S.q1))} et ${L(Math.round(S.q3))} pour la moitié centrale, ${S.nPpm} logements)` + (C.dvfByYear(list).length > 1 ? ' · par année : ' + C.dvfByYear(list).map((y) => `${y.year} : ${L(Math.round(y.median))} €/m²`).join(' · ') : '') : '') : 'Aucune vente enregistrée sur cette emprise.', gradient: 'linear-gradient(90deg, rgb(60,120,220), rgb(80,200,160), rgb(250,220,70), rgb(240,130,60), rgb(220,50,60))', legend: ['1 500 €/m²', '9 000 €/m²'], summary: S };
+  return { items, info: S.n ? `${L(S.n)} ventes${cut ? ' (liste partielle : zone très dense)' : ''} (${res.map((r) => r.title.replace('DVF ', '')).join(', ')})` + (S.nPpm ? ` · prix médian ${L(Math.round(S.median))} €/m² (entre ${L(Math.round(S.q1))} et ${L(Math.round(S.q3))} pour la moitié centrale, ${S.nPpm} logements)` : '') : 'Aucune vente enregistrée sur cette emprise.', gradient: 'linear-gradient(90deg, rgb(60,120,220), rgb(80,200,160), rgb(250,220,70), rgb(240,130,60), rgb(220,50,60))', legend: ['1 500 €/m²', '9 000 €/m²'], summary: S };
 }
 async function loadPlu(box) {
   const j = await getJson('https://apicarto.ign.fr/api/gpu/zone-urba?' + q({ geom: JSON.stringify(C.bboxPolygon([box.w, box.s, box.e, box.n])) }));
@@ -64,8 +64,8 @@ async function loadRisks(box) {
   const at = `${box.cx},${box.cy}`, rayon = Math.min(9500, Math.round(box.r * 1.05)), items = [];
   const g = async (path, extra = '') => getJson(`https://georisques.gouv.fr/api/v1/${path}${extra}`).catch(() => null);
   const [cav, mvt, gas, rga] = await Promise.all([g('cavites', `?latlon=${at}&rayon=${rayon}&page_size=100`), g('mvt', `?latlon=${at}&rayon=${rayon}&page_size=100`), g('gaspar/risques', `?latlon=${at}&rayon=100`), g('rga', `?latlon=${at}`)]);
-  for (const d of C.parseGeorisquesPoints(cav, 'cavite')) items.push({ ...d, color: [255, 150, 40] });
-  for (const d of C.parseGeorisquesPoints(mvt, 'mvt')) items.push({ ...d, color: [230, 50, 60] });
+  for (const d of C.parseGeorisquesPoints(cav, 'cavite')) items.push({ ...d, card: C.riskCard({ ...d, kind: 'cavite' }), color: [255, 150, 40] });
+  for (const d of C.parseGeorisquesPoints(mvt, 'mvt')) items.push({ ...d, card: C.riskCard({ ...d, kind: 'mvt' }), color: [230, 50, 60] });
   const insee = cav?.data?.[0]?.code_insee || mvt?.data?.[0]?.code_insee || gas?.data?.[0]?.code_insee;
   let seism = null, radon = null;
   if (insee) [seism, radon] = await Promise.all([g('zonage_sismique', `?code_insee=${insee}`), g('radon', `?code_insee=${insee}`)]);
@@ -82,7 +82,7 @@ async function loadHeritage(box) {
   let j = null;
   for (const u of OVERPASS) { try { j = await getJson(u, { timeout: 30000, init: { method: 'POST', body: new URLSearchParams({ data }) } }); break; } catch { /* serveur suivant */ } }
   if (!j) throw new Error('overpass');
-  const items = C.parseHeritage(j).map((d) => ({ lon: d.lon, lat: d.lat, color: [190, 120, 230], text: `${d.name}${d.level ? ` · protection ${d.level === '1' ? 'internationale' : d.level === '2' ? 'nationale' : d.level === '3' ? 'régionale' : d.level}` : ''}${d.ref ? ' · ' + d.ref : ''}` }));
+  const items = C.parseHeritage(j).map((d) => ({ card: C.heritageCard(d), lon: d.lon, lat: d.lat, color: [190, 120, 230], text: `${d.name}${d.level ? ` · protection ${d.level === '1' ? 'internationale' : d.level === '2' ? 'nationale' : d.level === '3' ? 'régionale' : d.level}` : ''}${d.ref ? ' · ' + d.ref : ''}` }));
   return { items, info: items.length ? `éléments protégés (monuments historiques et autres, d'après OpenStreetMap) : ${items.length}` : 'Aucun élément protégé recensé sur cette emprise.' };
 }
 async function loadNature(box) {
@@ -114,7 +114,7 @@ async function loadDpe(box) {
   let total = 0;
   for (let p = 0; p < 4 && url; p++) { const j = await getJson(url); total = total || j.total; rows.push(...j.results); url = j.next; }
   const list = C.parseDpe(rows), sh = C.dpeShares(list);
-  const items = list.map((d) => ({ lon: d.lon, lat: d.lat, color: C.dpeColor(d.label), label: d.label, text: `DPE ${d.label} (GES ${d.ges || '?'}) · ${d.address}${d.year ? ' · construit en ' + d.year : ''}${d.conso ? ' · ' + Math.round(d.conso) + ' kWh/m²/an' : ''}` }));
+  const items = list.map((d) => ({ lon: d.lon, lat: d.lat, color: C.dpeColor(d.label), card: C.dpeCard(d), label: d.label, text: `DPE ${d.label} (GES ${d.ges || '?'}) · ${d.address}${d.year ? ' · construit en ' + d.year : ''}${d.conso ? ' · ' + Math.round(d.conso) + ' kWh/m²/an' : ''}` }));
   const bad = sh.filter(([k]) => 'FG'.includes(k)).reduce((t, [, n]) => t + n, 0);
   return { fgShare: list.length ? bad / list.length : NaN, items, info: `diagnostics affichés : ${L(list.length)} sur ${L(total)} dans le rayon · ${sh.filter(([, n]) => n).map(([k, n]) => `${k} : ${n}`).join(' · ')}${list.length ? ` · « passoires thermiques » (F, G) : ${Math.round((100 * bad) / list.length)} %` : ''}`, chips: Object.entries(C.DPE_COLOR).map(([k, c]) => [k, c]) };
 }
@@ -312,7 +312,7 @@ function layers(k) {
   const m = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, k, 0, 0, 0, 0, 1], out = [];
   for (const [id, d] of data) {
     if (!$(`od-${id}`)?.checked || d.for !== state.store || !d.items?.length || SOURCES.find((s) => s.id === id)?.listOnly) continue;
-    const pts = d.items.filter((i) => !i.rings), polys = d.items.filter((i) => i.rings);
+    const shown = vis(d), pts = shown.filter((i) => !i.rings), polys = shown.filter((i) => i.rings);
     if (polys.length) out.push(new PathLayer({ id: `od-${id}-p`, data: polys, getPath: (i) => prep(i).path, getColor: (i) => [...i.color, 235], widthUnits: 'pixels', getWidth: 2.5, modelMatrix: m, parameters: { depthCompare: 'always' }, updateTriggers: { getPath: [state.ground] } }));
     if (pts.length) {
       out.push(new ScatterplotLayer({ id: `od-${id}-s`, data: pts, getPosition: (i) => { const c = prep(i).c; return [c[0], c[1], c[2] + 4]; }, getFillColor: (i) => [...i.color, 240], getLineColor: [255, 255, 255, 255], stroked: true, lineWidthUnits: 'pixels', getLineWidth: 1.5, radiusUnits: 'pixels', getRadius: 7, modelMatrix: m, parameters: { depthCompare: 'always' }, updateTriggers: { getPosition: [state.ground] } }));
@@ -324,6 +324,8 @@ function layers(k) {
 }
 
 const box = (id) => $(`od-${id}-box`);
+// Éléments affichés d'une source : tous, ou ceux qui passent le filtre de l'utilisateur (ventes DVF)
+const vis = (d) => (d.pred ? d.items.filter(d.pred) : d.items);
 // Couleur d'accent de chaque source (bande de la carte et pastille)
 const ACCENT = { dvf: '255,176,60', plu: '90,169,255', risk: '240,80,90', heritage: '190,120,230', nature: '70,200,120', hydro: '60,150,255', dpe: '255,140,50', people: '255,200,70', clc: '120,200,90', climate: '80,200,220', transport: '40,190,170', equip: '240,110,170', energy: '250,210,60', sites: '170,140,110', sup: '130,130,240', archeo: '200,150,90' };
 const readableOn = (rgb) => (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2] > 150 ? '#10131a' : '#fff');
@@ -350,14 +352,15 @@ function setStatus(holder, kind, text) {
   if (kind === 'ok') for (const p of tr(text).split(SEP).map((s) => s.trim()).filter(Boolean)) stats.append(statTile(p));
   else info.textContent = tr(text);
 }
-function rowFor(src, it) {
+function rowFor(src, it, d) {
   const li = document.createElement('li'); li.className = 'od-row'; li.style.setProperty('--c', `rgb(${it.color})`);
   const parts = tr(it.text).split(SEP), main = document.createElement('div'); main.className = 'od-main';
   if (it.label && it.label.length <= 8) { const tag = document.createElement('span'); tag.className = 'od-tag'; tag.textContent = it.label; tag.style.background = `rgb(${it.color})`; tag.style.color = readableOn(it.color); main.append(tag); }
   const title = document.createElement('span'); title.className = 'od-title'; title.textContent = parts[0]; main.append(title);
   li.append(main);
   if (parts.length > 1) { const meta = document.createElement('div'); meta.className = 'od-meta'; for (const p of parts.slice(1)) { const s = document.createElement('span'); s.textContent = p; meta.append(s); } li.append(meta); }
-  if (it.dvf) { const b = document.createElement('button'); b.type = 'button'; b.className = 'od-detail'; b.textContent = tr('Détails'); b.title = tr('Surface, pièces, parcelles et lien vers la source DVF'); b.onclick = (e) => { e.stopPropagation(); openDvf(it.dvf); }; b.onkeydown = (e) => e.stopPropagation(); main.append(b); }
+  if (it.card) { const b = document.createElement('button'); b.type = 'button'; b.className = 'od-detail'; b.textContent = tr('Détails'); b.onclick = (e) => { e.stopPropagation(); openCard(it.card); }; b.onkeydown = (e) => e.stopPropagation(); main.append(b); }
+  if (it.dvf) { const b = document.createElement('button'); b.type = 'button'; b.className = 'od-detail'; b.textContent = tr('Détails'); b.title = tr('Surface, pièces, parcelles et lien vers la source DVF'); b.onclick = (e) => { e.stopPropagation(); openDvf(it.dvf, { median: d?.summary?.median, store: state.store }); }; b.onkeydown = (e) => e.stopPropagation(); main.append(b); }
   if (!src.listOnly) {
     li.title = tr('Centrer la vue ici'); li.tabIndex = 0; li.setAttribute('role', 'button');
     const go = () => { const p = prep(it); if (p) focusView({ x: p.c[0], y: p.c[1], z: p.c[2] }); };
@@ -365,17 +368,52 @@ function rowFor(src, it) {
   } else li.classList.add('od-static');
   return li;
 }
+// Filtres des ventes (type, prix, surface, pièces) et graphique du prix au m² par année
+const TYPES = [['', 'Tous les types'], ['Maison', 'Maison'], ['Appartement', 'Appartement'], ['Terrain', 'Terrain seul']];
+function dvfControls(holder, src, d, items) {
+  let bar = holder.querySelector('.od-filters');
+  if (!bar) {
+    bar = document.createElement('div'); bar.className = 'od-filters';
+    const sel = document.createElement('select'); sel.className = 'f-type'; sel.setAttribute('aria-label', tr('Type de bien'));
+    for (const [v, l] of TYPES) sel.append(new Option(tr(l), v));
+    bar.append(sel);
+    for (const [k, ph, lab] of [['pmin', 'Prix min €', 'Prix minimum'], ['pmax', 'Prix max €', 'Prix maximum'], ['smin', 'm² min', 'Surface bâtie minimale'], ['rmin', 'Pièces min', 'Nombre de pièces minimal']]) {
+      const i = document.createElement('input'); i.type = 'number'; i.min = '0'; i.inputMode = 'numeric'; i.className = 'f-' + k; i.placeholder = tr(ph); i.setAttribute('aria-label', tr(lab)); bar.append(i);
+    }
+    const reset = document.createElement('button'); reset.type = 'button'; reset.className = 'f-reset'; reset.textContent = tr('Effacer les filtres'); bar.append(reset);
+    const apply = () => {
+      const f = { type: sel.value }; for (const k of ['pmin', 'pmax', 'smin', 'rmin']) f[k] = bar.querySelector('.f-' + k).value;
+      const active = Object.values(f).some((v) => v !== ''); d.pred = active ? C.dvfFilter(f) : null; reset.hidden = !active;
+      renderList(src, d); hooks.refresh();
+    };
+    bar.oninput = apply; reset.onclick = () => { sel.value = ''; for (const i of bar.querySelectorAll('input')) i.value = ''; apply(); };
+    reset.hidden = true; holder.querySelector('.od-stats').after(bar);
+    const ch = document.createElement('div'); ch.className = 'od-chart'; bar.after(ch);
+  }
+  const ch = holder.querySelector('.od-chart'), yrs = C.dvfByYear(items.map((i) => i.dvf).filter(Boolean), 2);
+  ch.replaceChildren(); ch.hidden = yrs.length < 2; if (yrs.length < 2) return;
+  const max = Math.max(...yrs.map((y) => y.median)), cap = document.createElement('small'); cap.textContent = tr('Prix médian au m² par année');
+  const row = document.createElement('div'); row.className = 'od-bars';
+  for (const y of yrs) {
+    const c = document.createElement('div'); c.className = 'od-bar'; c.title = `${y.year} : ${L(Math.round(y.median))} €/m² (${y.n} ${tr('ventes')})`;
+    const v = document.createElement('b'); v.textContent = L(Math.round(y.median)); const bar_ = document.createElement('i'); bar_.style.height = `${Math.max(6, Math.round((100 * y.median) / max))}%`;
+    const l = document.createElement('span'); l.textContent = y.year; c.append(v, bar_, l); row.append(c);
+  }
+  ch.append(cap, row);
+}
+
 const PAGE = 12, CAP = 150;
 // Une source sans élément mais avec une synthèse (climat, énergie…) reste affichée en tuiles ; « Aucun… » / « Pas de… » est un message vide
 const kindOf = (d) => (d.items?.length || (d.info && !/^(aucun|aucune|pas de)\b/i.test(d.info)) ? 'ok' : 'empty');
 function renderList(src, d, all = false) {
   const holder = box(src.id), ul = holder.querySelector('.od-rows'); ul.replaceChildren();
-  const rows = d.items.slice(0, all ? CAP : PAGE);
-  for (const it of rows) ul.append(rowFor(src, it));
-  const more = holder.querySelector('.od-more'), rest = d.items.length - rows.length;
-  more.hidden = rest <= 0 && !(all && d.items.length > PAGE);
-  if (!more.hidden) { more.textContent = rest > 0 ? `${tr('Afficher plus')} (${Math.min(d.items.length, CAP)} / ${d.items.length})` : tr('Réduire la liste'); more.onclick = () => renderList(src, d, rest > 0); }
-  const badge = $(`od-${src.id}`).closest('.od-src').querySelector('.od-badge'); badge.hidden = false; badge.textContent = d.items.length ? (d.items.length > 999 ? '999+' : d.items.length) : '0'; badge.classList.toggle('zero', !d.items.length);
+  const items = vis(d), rows = items.slice(0, all ? CAP : PAGE);
+  for (const it of rows) ul.append(rowFor(src, it, d));
+  const more = holder.querySelector('.od-more'), rest = items.length - rows.length;
+  more.hidden = rest <= 0 && !(all && items.length > PAGE);
+  if (!more.hidden) { more.textContent = rest > 0 ? `${tr('Afficher plus')} (${Math.min(items.length, CAP)} / ${items.length})` : tr('Réduire la liste'); more.onclick = () => renderList(src, d, rest > 0); }
+  const badge = $(`od-${src.id}`).closest('.od-src').querySelector('.od-badge'); badge.hidden = false; badge.textContent = items.length ? (items.length > 999 ? '999+' : items.length) : '0'; badge.classList.toggle('zero', !items.length);
+  if (src.id === 'dvf') dvfControls(holder, src, d, items);
   const leg = holder.querySelector('.od-legend'); leg.replaceChildren();
   if (d.gradient) { const g = document.createElement('div'); g.className = 'legend-bar'; g.style.background = d.gradient; const s = document.createElement('small'); s.className = 'od-range'; s.textContent = d.legend.join(' → '); leg.append(g, s); }
   for (const [name, c] of d.chips || []) { const sp = document.createElement('span'); sp.className = 'od-chip'; const i = document.createElement('i'); i.style.background = `rgb(${c})`; sp.append(i, document.createTextNode(tr(name))); leg.append(sp); }
