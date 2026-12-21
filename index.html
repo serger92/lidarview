@@ -128,7 +128,7 @@
 
 <div id="report" hidden></div>
 
-<div id="palette" class="glass" hidden><input id="palette-in" type="search" placeholder="Que veux-tu faire ?  (Ctrl + K)" autocomplete="off" aria-label="Palette de commandes"><ul id="palette-list"></ul></div>
+<div id="palette" class="glass" hidden><input id="palette-in" type="search" placeholder="Chercher un outil : pente, arbre, inondation…" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-label="Chercher un outil"><ul id="palette-list" role="listbox" aria-label="Outils trouvés"></ul></div>
 
 <nav id="dock" class="glass" aria-label="Outils">
     <button id="btn-save" class="btn icon" title="Enregistrer cet emplacement"><svg class="ico"><use href="#i-star"/></svg></button>
@@ -836,6 +836,7 @@
 <dialog id="prefs" class="glass" aria-labelledby="prefs-title">
   <div class="about-head"><span class="logo"></span><div><b id="prefs-title">Réglages</b><small>Unités, accessibilité, hors ligne et usage</small></div></div>
   <h4 class="pref-h">Apparence</h4>
+  <label class="row" title="Simple : sept sections essentielles dans la vue 3D. Expert : toutes les sections. La recherche d'outil trouve tout dans les deux cas."><span>Interface</span><select id="pref-mode"><option value="simple">Simple</option><option value="expert">Expert (tout afficher)</option></select></label>
   <label class="row"><span>Thème</span><select id="pref-theme"><option value="dark">Sombre</option><option value="ocean">Océan</option><option value="forest">Forêt</option><option value="twilight">Crépuscule</option><option value="ember">Braise</option><option value="light">Clair</option><option value="mint">Menthe</option><option value="paper">Carte papier</option></select></label>
   <label class="row"><span>Taille du dock</span><select id="pref-dock"><option value="sm">Petit</option><option value="md">Normal</option><option value="lg">Grand</option></select></label>
   <button id="pref-keys" class="btn" type="button">Raccourcis clavier</button>

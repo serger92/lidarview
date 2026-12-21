@@ -3,6 +3,19 @@
 // Un MutationObserver traduit aussi les textes écrits plus tard par l'application ; chaque nœud garde son texte d'origine pour revenir au français.
 
 export const EN = {
+  'Chercher un outil (Ctrl + K)': 'Search for a tool (Ctrl + K)',
+  'Chercher un outil': 'Search for a tool',
+  'Chercher un outil : pente, arbre, inondation…': 'Search for a tool: slope, tree, flood…',
+  'Outils trouvés': 'Tools found',
+  'Aucun outil trouvé': 'No tool found',
+  'Afficher toutes les sections (mode expert)': 'Show all sections (expert mode)',
+  'Mode simple : seulement les sections essentielles': 'Simple mode: essential sections only',
+  'Interface': 'Interface',
+  'Simple': 'Simple',
+  'Expert (tout afficher)': 'Expert (show everything)',
+  'Vue 3D': '3D view',
+  'Ouvre d\'abord une dalle LiDAR : cet outil travaille sur la vue 3D.': 'Open a LiDAR tile first: this tool works on the 3D view.',
+  'Simple : sept sections essentielles dans la vue 3D. Expert : toutes les sections. La recherche d\'outil trouve tout dans les deux cas.': 'Simple: seven essential sections in the 3D view. Expert: all sections. Tool search finds everything either way.',
   'Réglable dans « Budget points » ou dans les réglages.': 'Adjustable in "Point budget" or in the settings.',
   'Niveau de l\'eau': 'Water level',
   'Source des tracés': 'Trail source',

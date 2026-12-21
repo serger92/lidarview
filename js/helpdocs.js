@@ -20,7 +20,8 @@ La couche « Couverture LiDAR HD » montre où les données sont publiées. Le b
 
 - Flèches : déplacer. Maj + flèches : pivoter et incliner. **+** / **-** : zoom.
 - **T** : vue de dessus. **H** : vue d'ensemble. **N** : nord. **C** : recentrer.
-- **?** : liste des raccourcis. **1…0** : sections du rail. **S P I G B** : boutons du dock. **K** : liste. **Ctrl/Cmd + K** : palette de commandes (tape ce que tu cherches).
+- **?** : liste des raccourcis. **1…0** : sections du rail. **S P I G B** : boutons du dock. **K** : liste. **Ctrl/Cmd + K**, ou la loupe en haut du rail : **recherche d'outil**. Tape « pente », « arbre » ou « inondation » : Entrée ouvre la bonne section et met le réglage en évidence, sans l'activer.
+- **Mode simple ou expert** : le mode simple ne montre que sept sections essentielles ; le bouton **+** au bas du rail (ou Réglages › Interface) affiche toutes les autres. La recherche d'outil trouve tout dans les deux modes.
 - **L** : balayage LiDAR (le nuage se révèle depuis le centre). **Échap** : quitte le mode en cours.
 
 **Interagir** : survol d'un point = classe, altitude, hauteur au-dessus du sol. Double-clic = recentre et tourne autour du point. Clic sur un bâtiment = surligne (hauteur LiDAR et BD TOPO, altitude du toit). La mini-carte en bas à droite montre la zone vue ; un clic recentre.
@@ -48,8 +49,6 @@ La couche « Couverture LiDAR HD » montre où les données sont publiées. Le b
 
 Les unités (mètres ou pieds, degrés ou pourcentage) se changent dans les **Réglages**.
 
-À ajouter au chapitre « Mesures et analyses » (id measure) de js/helpdocs.js, après la puce **Volume** :
-
 **Annuler / rétablir** : pendant une mesure ou un tracé de chemin, **Ctrl/Cmd + Z** (ou Retour arrière) retire le dernier point et **Ctrl/Cmd + Maj + Z** (ou Ctrl + Y) le remet.` },
     { id: 'relief', title: 'Relief fin et eau', md: `- **Courbes de niveau** (équidistance de 5 à 50 m) et **Terrain nu** (sol seul).
 - **Relief local (LRM)** : fait apparaître talus, murets et anciens chemins sous les arbres.
@@ -65,9 +64,7 @@ Les unités (mètres ou pieds, degrés ou pourcentage) se changent dans les **R�
 
 **Volume de projet** : dessine l'emprise d'un bâtiment ou d'une extension dans la vue 3D (polygone clic par clic, ou **Rectangle** en deux clics), règle sa **hauteur** et sa base, et lis son emprise, son volume, ses altitudes et une surface de plancher indicative. Son **ombre portée** suit la date et l'heure de « Soleil et ombres » (ou les solstices à midi solaire) et indique combien de bâtiments voisins elle touche ; c'est une esquisse à toit plat sur sol plan, qui ne remplace ni un permis ni une étude.
 
-**Montée des eaux pas à pas** : niveau réglable au curseur, par les boutons − / + (pas de 0,1 à 1 m) ou par saisie directe, avec une animation pas à pas (vitesse réglable, pause). Trois sources au choix (**plans d'eau**, **mer** reliée au bord de la scène, **cuvettes comprises**), eau colorée selon sa profondeur, surface et volume approximatif, **bâtiments touchés** surlignés et listés (clic = recentrer), et courbe niveau → surface inondée et bâtiments touchés. Simulation géométrique indicative : ni débit, ni digues, ni réseau pluvial.
-
-helpdocs.js (section « Bâtiments, toits et arbres », à la suite de la puce **Toits**) :` },
+**Montée des eaux pas à pas** : niveau réglable au curseur, par les boutons − / + (pas de 0,1 à 1 m) ou par saisie directe, avec une animation pas à pas (vitesse réglable, pause). Trois sources au choix (**plans d'eau**, **mer** reliée au bord de la scène, **cuvettes comprises**), eau colorée selon sa profondeur, surface et volume approximatif, **bâtiments touchés** surlignés et listés (clic = recentrer), et courbe niveau → surface inondée et bâtiments touchés. Simulation géométrique indicative : ni débit, ni digues, ni réseau pluvial.` },
     { id: 'sun', title: 'Soleil, ombres et ciel', md: `Section **Soleil et ombres** : choisis la date et l'heure légale ; les ombres portées sont calculées sur la surface du terrain et du bâti. Un bouton anime la journée. Le ciel et la brume suivent l'heure du soleil. Le **mode nuit** assombrit le ciel et atténue les points.` },
     { id: 'opendata', title: 'Données ouvertes', md: `Cette section superpose à la scène des **données publiques** ; coche une couche pour la charger autour de la zone. Chaque couche affiche un résumé, une légende et une liste cliquable.
 
@@ -132,7 +129,8 @@ The "LiDAR HD coverage" layer shows where data is published. The **?** button re
 
 - Arrows: move. Shift + arrows: rotate and tilt. **+** / **-**: zoom.
 - **T**: top view. **H**: overview. **N**: north. **C**: recentre.
-- **?**: list of shortcuts. **1…0**: rail sections. **S P I G B**: dock buttons. **K**: list. **Ctrl/Cmd + K**: command palette (type what you are looking for).
+- **?**: list of shortcuts. **1…0**: rail sections. **S P I G B**: dock buttons. **K**: list. **Ctrl/Cmd + K**, or the magnifier at the top of the rail: **tool search**. Type "slope", "tree" or "flood": Enter opens the right section and highlights the setting, without switching it on.
+- **Simple or expert mode**: simple mode only shows seven essential sections; the **+** button at the bottom of the rail (or Settings › Interface) shows all the others. Tool search finds everything in both modes.
 - **L**: LiDAR sweep (the cloud reveals itself from the centre). **Esc**: leave the current mode.
 
 **Interact**: hovering a point shows its class, altitude and height above ground. Double-click recentres and orbits around the point. Clicking a building highlights it (LiDAR and BD TOPO height, roof altitude). The mini-map at the bottom right shows the area in view; click to recentre.
@@ -160,8 +158,6 @@ The "LiDAR HD coverage" layer shows where data is published. The **?** button re
 
 Units (metres or feet, degrees or percent) are changed in **Settings**.
 
-To add to the "Measures and analyses" chapter (id measure) of js/helpdocs.js, after the **Volume** bullet:
-
 **Undo / redo**: while measuring or drawing a path, **Ctrl/Cmd + Z** (or Backspace) removes the last point and **Ctrl/Cmd + Shift + Z** (or Ctrl + Y) puts it back.` },
     { id: 'relief', title: 'Fine relief and water', md: `- **Contour lines** (5 to 50 m interval) and **Bare terrain** (ground only).
 - **Local relief (LRM)**: reveals banks, small walls and old paths under trees.
@@ -177,9 +173,7 @@ To add to the "Measures and analyses" chapter (id measure) of js/helpdocs.js, af
 
 **Project massing**: draw the footprint of a building or an extension in the 3D view (a polygon click by click, or a two-click **Rectangle**), set its **height** and base, and read its footprint, volume, elevations and an indicative floor area. Its **cast shadow** follows the date and time from “Sun and shadows” (or the solstices at solar noon) and tells how many neighbouring buildings it reaches; this is a flat-roof sketch on flat ground and replaces neither a building permit nor a study.
 
-**Step-by-step rising water**: set the level with the slider, the − / + buttons (steps of 0.1 to 1 m) or by typing it, and play a stepped animation (adjustable speed, pause). Choose among three sources (**water bodies**, **sea** connected to the scene edge, **hollows included**); the water is coloured by depth, with flooded area and approximate volume, **buildings reached** highlighted and listed (click to recentre), and a level → flooded area and buildings reached curve. Indicative geometric simulation: no flow, no levees, no storm drains.
-
-helpdocs.js (English section, after the **Roofs** bullet):` },
+**Step-by-step rising water**: set the level with the slider, the − / + buttons (steps of 0.1 to 1 m) or by typing it, and play a stepped animation (adjustable speed, pause). Choose among three sources (**water bodies**, **sea** connected to the scene edge, **hollows included**); the water is coloured by depth, with flooded area and approximate volume, **buildings reached** highlighted and listed (click to recentre), and a level → flooded area and buildings reached curve. Indicative geometric simulation: no flow, no levees, no storm drains.` },
     { id: 'sun', title: 'Sun, shadows and sky', md: `**Sun and shadows** section: choose the date and legal time; cast shadows are computed on the terrain and building surface. A button animates the day. The sky and haze follow the sun's time. **Night mode** darkens the sky and dims the points.` },
     { id: 'opendata', title: 'Open data', md: `This section overlays **public data** on the scene; tick a layer to load it around the area. Each layer shows a summary, a legend and a clickable list.
 

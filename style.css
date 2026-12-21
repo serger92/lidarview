@@ -930,3 +930,11 @@ details > summary:has(.sec-help)::after { margin-left: 0; }
 #slow-badge[hidden] { display: none; }
 #prefetch-progress { flex: 1; min-width: 80px; height: 8px; accent-color: var(--accent); }
 #prefs .row:has(#pref-prefetch) { display: flex; align-items: center; gap: 10px; }
+
+/* Recherche d'outil et bascule simple / expert, dans le rail */
+.rail-tool { flex: none; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 1px solid var(--border); border-radius: 9px; background: transparent; color: var(--text); cursor: pointer; }
+.rail-tool:hover { background: var(--hover); }
+.rail-tool .ico { width: 16px; height: 16px; }
+#rail-find { margin-bottom: 4px; } #rail-mode { margin-top: 4px; }
+.tool-found { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+#palette-list li.none { cursor: default; opacity: .7; }

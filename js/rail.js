@@ -1,5 +1,6 @@
 // Rail d'icônes à gauche de la vue 3D : une icône par section du panneau, qui s'ouvre comme un tiroir. Re-cliquer l'icône active referme le tiroir.
 import { $ } from './util.js';
+import { MODE_KEY, sectionKey, initialMode, sectionShown } from './uimode.js';
 
 const KEY = 'rail-sec';
 const P = {
@@ -33,6 +34,9 @@ const P = {
   label: '<path d="M4 7V5h16v2M12 5v14M9 19h6"/>',
   box: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
   pool: '<path d="M8 3v11M16 3v11M8 6.5h8M8 10.5h8"/><path d="M3 17c2 0 2 1.6 4.5 1.6S10 17 12 17s2.5 1.6 4.5 1.6S19 17 21 17M3 21c2 0 2 1 4.5 1S10 21 12 21s2.5 1 4.5 1S19 21 21 21"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  more: '<path d="M12 5v14M5 12h14"/>',
+  less: '<path d="M5 12h14"/>',
   dig: '<path d="M3 20h18"/><path d="M5 20l3-7h8l3 7"/><path d="M12 4v6M9 7l3 3 3-3"/>',
 };
 const BY_ID = { adv3d: 'sliders', opendata: 'db', toponyms: 'label', pools: 'pool', massing: 'box', earthwork: 'dig', trail: 'trail', trees: 'tree', roofs: 'roof', terrainx: 'scan', landscape: 'land', walk: 'foot', lasso: 'lasso', peaks: 'peak', weather: 'cloud', osm: 'route', measure: 'ruler', analyses: 'building', reliefwater: 'waves', 'stats-card': 'bars', 'tiles-card': 'grid', terrain: 'mountain', sun: 'sun', altitude: 'updown', scenes3d: 'cube', tour: 'play', flight: 'plane', cut: 'slice' };
@@ -40,18 +44,35 @@ export const iconFor = (id, index, last) => P[BY_ID[id] || (index === 0 ? 'eye' 
 
 const titleOf = (d) => { const s = d.querySelector(':scope > summary').cloneNode(true); s.querySelectorAll('small, .sec-help').forEach((x) => x.remove()); return s.textContent.trim(); };
 
+const svg = (inner) => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+let mode = 'expert', applyMode = () => {}, openByKey = () => {};
+export const getMode = () => mode;
+export function setMode(m) {
+  mode = m === 'simple' ? 'simple' : 'expert';
+  try { localStorage.setItem(MODE_KEY, mode); } catch { /* ignore */ }
+  applyMode();
+}
+export const openSection = (key) => openByKey(key); // ouvre une section, même absente du mode simple
+
 export function initRail() {
   const panel = $('panel'), secs = [...panel.querySelectorAll(':scope > details')];
   if (!panel || !secs.length) return;
   const rail = document.createElement('nav');
   rail.id = 'rail'; rail.className = 'glass'; rail.setAttribute('aria-label', 'Sections'); rail.hidden = panel.hidden;
   panel.before(rail);
-  let cur = 0;
+  let cur = 0, saved = null, known = false;
+  try { saved = localStorage.getItem(MODE_KEY); known = localStorage.getItem(KEY) !== null; } catch { /* ignore */ }
+  mode = initialMode(saved, known);
+  try { localStorage.setItem(MODE_KEY, mode); } catch { /* ignore */ } // figé dès la première visite
+  const keys = secs.map((d, i) => sectionKey(d.id, i, i === secs.length - 1));
+  const tool = (id, inner, click) => { const b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = 'rail-tool'; b.innerHTML = svg(inner); b.onclick = click; rail.append(b); return b; };
+  const find = tool('rail-find', P.search, () => document.dispatchEvent(new Event('open-palette')));
+  find.title = 'Chercher un outil (Ctrl + K)'; find.setAttribute('aria-label', 'Chercher un outil');
   try { cur = Math.min(secs.length - 1, Math.max(0, +localStorage.getItem(KEY) || 0)); } catch { /* ignore */ }
   const btns = secs.map((d, i) => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'rail-btn';
-    b.innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconFor(d.id, i, i === secs.length - 1)}</svg>`;
+    b.innerHTML = svg(iconFor(d.id, i, i === secs.length - 1));
     const label = () => { const t = titleOf(d); b.title = t; b.setAttribute('aria-label', t); };
     label(); b.onmouseenter = label; b.onfocus = label;
     b.onclick = () => {
@@ -59,18 +80,29 @@ export function initRail() {
       if (i === cur && !closed) { document.body.classList.add('panel-hidden'); return; }
       document.body.classList.remove('panel-hidden'); show(i);
     };
-    new MutationObserver(() => { b.hidden = d.hidden; }).observe(d, { attributes: true, attributeFilter: ['hidden'] });
-    b.hidden = d.hidden;
+    new MutationObserver(() => sync()).observe(d, { attributes: true, attributeFilter: ['hidden'] });
     rail.append(b);
     return b;
   });
+  const sw = tool('rail-mode', '', () => setMode(mode === 'simple' ? 'expert' : 'simple'));
+  function sync() {
+    btns.forEach((b, i) => { b.hidden = secs[i].hidden || !sectionShown(mode, keys[i], i === cur); });
+  }
+  applyMode = () => {
+    const simple = mode === 'simple', t = simple ? 'Afficher toutes les sections (mode expert)' : 'Mode simple : seulement les sections essentielles';
+    sw.innerHTML = svg(simple ? P.more : P.less); sw.title = t; sw.setAttribute('aria-label', t);
+    if (simple && !sectionShown(mode, keys[cur], false)) show(0); else sync();
+    if ($('pref-mode')) $('pref-mode').value = mode;
+  };
+  openByKey = (key) => { const i = keys.indexOf(key); if (i < 0 || secs[i].hidden) return null; document.body.classList.remove('panel-hidden'); show(i); btns[i].focus({ preventScroll: true }); btns[i].scrollIntoView({ block: 'nearest' }); return secs[i]; };
   function show(i) {
     cur = i; try { localStorage.setItem(KEY, String(i)); } catch { /* ignore */ }
     secs.forEach((d, k) => { d.classList.toggle('cur', k === i); if (k === i) d.open = true; });
     btns.forEach((b, k) => { b.classList.toggle('active', k === i); b.setAttribute('aria-pressed', String(k === i)); });
-    panel.scrollTop = 0;
+    panel.scrollTop = 0; sync();
   }
   panel.classList.add('railmode');
-  show(cur);
+  show(cur); applyMode();
+  if ($('pref-mode')) $('pref-mode').onchange = () => setMode($('pref-mode').value);
   new MutationObserver(() => { rail.hidden = panel.hidden; }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
 }

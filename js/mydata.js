@@ -1,7 +1,7 @@
 // « Effacer mes données » : supprime tout ce que l'application garde dans ce navigateur (lieux, scènes, dernière scène, historique,
 // réglages, usage, caches hors ligne, base des dalles). Le domaine github.io est partagé avec d'autres sites : on ne supprime que les clés
 // qui appartiennent à LidarView, jamais le reste du stockage.
-export const APP_KEYS = ['lidarhd.places', 'lidarhd.scenes', 'lidarhd.last', 'lidarhd.settings', 'lidarhd.zoneref', 'recent-tiles', 'usage', 'roofSim', 'adv3d', 'units', 'a11y', 'cvd', 'dock-size', 'lang', 'theme', 'night', 'panel-w', 'rail-sec', 'compass-hidden', 'loadpop-off', 'welcome-off'];
+export const APP_KEYS = ['lidarhd.places', 'lidarhd.scenes', 'lidarhd.last', 'lidarhd.settings', 'lidarhd.zoneref', 'recent-tiles', 'usage', 'roofSim', 'adv3d', 'units', 'a11y', 'cvd', 'dock-size', 'lang', 'theme', 'night', 'panel-w', 'rail-sec', 'ui-mode', 'perf-auto', 'compass-hidden', 'loadpop-off', 'welcome-off'];
 export const APP_CACHES = ['app-v1', 'libs-v1', 'maps-v1', 'copc-v1', 'copc-v2', 'copc-v3'];
 export const isAppKey = (k) => APP_KEYS.includes(k) || /^lidarhd\./.test(k);
 
