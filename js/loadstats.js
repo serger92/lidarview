@@ -28,3 +28,15 @@ export function loadLine({ pts, rate, eta }, locale = 'fr') {
   if (eta != null) s += ` · reste ≈ ${fmtEta(eta)}`;
   return s;
 }
+// Avancement 0..1 : part déjà chargée (ou en cours) de ce que la vue demandera. Le total visé est le budget de points,
+// sauf quand la vue en demande moins (dalle peu détaillée à l'écran, petite dalle) : la barre atteint alors 100 % quand même.
+// `floor` : valeur précédente, pour que la barre ne recule pas quand une nouvelle vague de nœuds est découverte.
+export function progressOf({ loaded, inflight = 0, demand = 0, budget, total }, floor = 0) {
+  const goal = Math.min(budget, total || budget, loaded + inflight + demand);
+  const r = goal > 0 ? (loaded + inflight) / goal : 0;
+  return Math.min(1, Math.max(floor, r));
+}
+// Message d'état pendant la pause imposée par le serveur (429 ou 503)
+export const pauseLine = (ms) => `Serveur de l'IGN saturé : reprise dans ${Math.max(1, Math.floor(ms / 1000))} s…`;
+// Compteurs réseau d'une session (state.session.net) : alimentés par les messages « opened », « done » et « throttled » des workers
+export const newNet = () => ({ requests: 0, bytes: 0, cached: 0, throttled: 0, batches: 0, nodes: 0 });

@@ -15,6 +15,7 @@ import { resetWalk } from './walk.js';
 import { resetTrail } from './trail.js';
 import { resetTrees } from './trees.js';
 import { resetRoofs } from './roofs.js';
+import { resetPools } from './pools.js';
 import { resetTerrainX } from './terrainxui.js';
 import { resetLandscape } from './landscapeui.js';
 import { resetOpenData } from './opendata.js';
@@ -45,7 +46,7 @@ import { isPresenting, setPresent } from './present.js';
 import { showWelcome } from './welcome.js';
 
 // Éléments qui n'ont de sens que sur la carte 2D
-const MAP_UI = ['search', 'btn-save', 'btn-png', 'btn-pdf', 'btn-print', 'places', 'maplayers'];
+const MAP_UI = ['search', 'btn-save', 'btn-png', 'btn-pdf', 'btn-print', 'btn-mapreset', 'places', 'maplayers'];
 const setPanelHidden = (h) => document.body.classList.toggle('panel-hidden', h);
 const setMapUi = (on) => { for (const id of MAP_UI) $(id).hidden = !on; showNavPad3D(!on); };
 
@@ -59,7 +60,7 @@ function resetTools() {
   resetCutPlane();
   resetFlight();
   resetToponyms(); resetMassing(); resetEarthwork();
-  resetWalk(); resetTrail(); resetTrees(); resetRoofs(); resetTerrainX(); resetLandscape(); resetScanUi(); resetCinema(); resetOpenData(); resetBuildable(); resetZoneCompare(); resetVTour(); resetStereo(); resetLasso(); resetPeaks(); resetWeather();
+  resetWalk(); resetTrail(); resetTrees(); resetRoofs(); resetPools(); resetTerrainX(); resetLandscape(); resetScanUi(); resetCinema(); resetOpenData(); resetBuildable(); resetZoneCompare(); resetVTour(); resetStereo(); resetLasso(); resetPeaks(); resetWeather();
   resetTerrainViz();
   clearBuilding();
   resetTour();

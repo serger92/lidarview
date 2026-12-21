@@ -132,6 +132,10 @@ js/
   roofs.js        toits : pente, orientation, surface réelle, exposition et potentiel solaire (kWh/an) par bâtiment
   solarcore.js    calculs solaires purs : irradiation, part reçue, ombrage, production, simulation d'un toit, répartition mensuelle
   toponyms.js, toponymscore.js   noms de lieux de la BD TOPO en étiquettes dans la scène 3D
+  pools.js, poolscore.js         piscines (couleur de l'orthophoto + contrôle LiDAR), estimation indicative
+  batch.js, ratelimit.js, copcio.js   chargement : requêtes fusionnées, cadence commune, lecture COPC
+  mapreset.js                    bouton de remise à zéro de la carte
+  publish.sh                     (racine) publie l'application sur le dépôt public : ./publish.sh (simulation) puis ./publish.sh --push "message"
   massing.js, massingcore.js     volume de projet : emprise dessinée, hauteur, ombre portée
   earthwork.js, earthworkcore.js déblai / remblai d'une plateforme : volumes, foisonnement, talus, équilibre
   floodcore.js    montée des eaux : sources (plans d'eau, mer, cuvettes), profondeur, courbe niveau → surface
@@ -169,7 +173,7 @@ Le curseur de la souris est une flèche partout (barre de saisie dans les champs
 
 `manifest.webmanifest` et `icons/` rendent l'application installable. `sw.js` (à la racine) est un service worker : l'application et ses bibliothèques s'ouvrent sans réseau, et les morceaux de dalles déjà lus sont gardés (jusqu'à 4000 entrées, les plus anciennes sont retirées d'abord). Rien n'est exporté : c'est le cache du navigateur, qu'on peut vider dans Réglages. Les unités s'appliquent aux mesures, à l'échelle et à la fiche ; certains textes secondaires (par exemple l'info-bulle des courbes de niveau) restent en mètres. Les Réglages offrent aussi trois thèmes (sombre, clair, carte papier) et trois tailles du dock. L'écran des téléphones est géré par une mise en page adaptée (en-tête sur deux lignes, cartes repliées).
 
-Avec le serveur lancé : <http://localhost:8766/tests/> (177 tests). Ils couvrent le planificateur de chargement (budget, convergence, régression sur l'éviction),
+Avec le serveur lancé : <http://localhost:8766/tests/> (199 tests). Ils couvrent le planificateur de chargement (budget, convergence, régression sur l'éviction),
 la grille du sol et la pente, les courbes de niveau, la sélection de bâtiment (connexité et emprise), le soleil (solstices, heure légale) et les ombres, les volumes, la visibilité, l'échantillonnage de l'orthophoto, la géométrie (Lambert-93), les mesures, la fusion incrémentale (avec un test de
 performance), les lieux, les scènes, la recherche et les pavés. Ce qui touche à WebGL et au réseau est vérifié à la main dans le navigateur.
 

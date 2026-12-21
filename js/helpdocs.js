@@ -33,7 +33,9 @@ La couche « Couverture LiDAR HD » montre où les données sont publiées. Le b
 
 **Stéréo 3D** : anaglyphe rouge/cyan ou côte à côte.
 
-**Noms de lieux** : coche « Afficher les noms dans la scène » pour poser dans la vue 3D les noms de la BD TOPO de l'IGN — villages, hameaux et quartiers, sommets et cols, cours et plans d'eau, lieux-dits. Choisis les familles à montrer et la **densité** (peu, normal, beaucoup) : les noms les plus importants sont gardés, ceux qui se chevaucheraient sont écartés.` },
+**Noms de lieux** : coche « Afficher les noms dans la scène » pour poser dans la vue 3D les noms de la BD TOPO de l'IGN — villages, hameaux et quartiers, sommets et cols, cours et plans d'eau, lieux-dits. Choisis les familles à montrer et la **densité** (peu, normal, beaucoup) : les noms les plus importants sont gardés, ceux qui se chevaucheraient sont écartés.
+
+**Piscines** : détection indicative des piscines extérieures de la scène. L'orthophoto IGN est analysée par couleur (eau turquoise ou bleue), puis chaque bassin est contrôlé avec le LiDAR : il doit être au sol et sur terrain plat, pas sur un toit ; une densité de points plus faible qu'autour ou des points classés eau renforcent la confiance. Le tableau donne confiance (probable ou possible), surface et dimensions ; un clic centre la vue sur le bassin. Réglages : sensibilité et surface minimale. C'est une estimation : bassins couverts, bâchés ou sous les arbres non vus ; bâches et toits bleus peuvent tromper. Seule l'emprise de la scène est envoyée à la Géoplateforme.` },
     { id: 'measure', title: 'Mesures et analyses', md: `Section **Mesures** du rail :
 
 - **Point** : attributs (classe, altitude, hauteur). **Distance** et **surface** : clique plusieurs points. **Profil en long** : coupe verticale le long d'une ligne, avec pente maximale.
@@ -140,7 +142,9 @@ The "LiDAR HD coverage" layer shows where data is published. The **?** button re
 
 **3D stereo**: red/cyan anaglyph or side by side.
 
-**Place names**: tick "Show names in the scene" to place IGN BD TOPO names in the 3D view — villages, hamlets and neighbourhoods, summits and passes, rivers and lakes, localities. Choose which families to show and the **density** (few, normal, many): the most important names are kept and those that would overlap are dropped.` },
+**Place names**: tick "Show names in the scene" to place IGN BD TOPO names in the 3D view — villages, hamlets and neighbourhoods, summits and passes, rivers and lakes, localities. Choose which families to show and the **density** (few, normal, many): the most important names are kept and those that would overlap are dropped.
+
+**Swimming pools**: indicative detection of the outdoor pools in the scene. The IGN orthophoto is analysed by colour (turquoise or blue water), then each pool is checked against the LiDAR: it must be on the ground and on flat terrain, not on a roof; a lower point density than around it, or points classified as water, raise the confidence. The table gives confidence (likely or possible), area and size; a click centres the view on the pool. Settings: sensitivity and minimum area. It is an estimate: covered pools, pools under a tarp or under trees are not seen; tarps and blue roofs can fool it. Only the scene outline is sent to the Géoplateforme.` },
     { id: 'measure', title: 'Measures and analyses', md: `**Measurements** section of the rail:
 
 - **Point**: attributes (class, altitude, height). **Distance** and **area**: click several points. **Profile**: vertical section along a line, with maximum slope.

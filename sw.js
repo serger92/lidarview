@@ -1,10 +1,10 @@
-// Service worker : l'application et ses bibliothèques s'ouvrent sans réseau, et les morceaux de dalles déjà lus sont gardés pour être rouverts hors ligne.
+// Service worker : l'application, ses bibliothèques et les fonds de carte déjà vus s'ouvrent sans réseau (les morceaux de dalles déjà lus sont gardés par worker.js).
 // - fichiers de l'application : réseau d'abord (toujours à jour), cache en secours
 // - page de démarrage : réseau d'abord, rangée sans sa chaîne de requête pour se rouvrir hors ligne quelle que soit l'adresse (« ./ », index.html, ?source=pwa…)
 // - bibliothèques (esm.sh, unpkg.com : adresses versionnées) : cache d'abord
-// - dalles .copc.laz : lectures partielles (Range) gardées en cache, plafonnées en nombre d'entrées
-const APP = 'app-v1', LIBS = 'libs-v1', DATA = 'copc-v2', MAPS = 'maps-v1', MAX_DATA = 10000, MAX_MAPS = 3000;
-let puts = 0;
+// - dalles .copc.laz : jamais interceptées. worker.js range lui-même chaque nœud lu dans le cache « copc-v3 » (clé par nœud, indépendante
+//   du découpage des requêtes) et garde l'ouverture des dalles dans IndexedDB ; une plage rangée ici ne resservirait presque jamais.
+const APP = 'app-v1', LIBS = 'libs-v1', MAPS = 'maps-v1', MAX_MAPS = 3000;
 
 // Range une réponse complète ; jamais un 206 (refusé par Cache) ni une réponse opaque. Une erreur d'écriture (quota) reste sans effet.
 const storable = (r) => r.status === 200 && r.type !== 'opaque';
@@ -35,7 +35,7 @@ async function precache(urls) {
   }));
 }
 self.addEventListener('install', (e) => { e.waitUntil(precache(['./']).catch(() => {})); self.skipWaiting(); });
-self.addEventListener('activate', (e) => e.waitUntil(Promise.all([self.clients.claim(), caches.delete('copc-v1')]))); // copc-v1 : anciennes clés de plage fausses
+self.addEventListener('activate', (e) => e.waitUntil(Promise.all([self.clients.claim(), caches.delete('copc-v1'), caches.delete('copc-v2')]))); // anciens caches de plages (copc-v1 : clés fausses ; copc-v2 : une entrée par requête), remplacés par copc-v3
 
 self.addEventListener('message', (e) => { if (e.data?.type === 'precache' && Array.isArray(e.data.urls)) e.waitUntil(precache(e.data.urls.slice(0, 1500)).catch(() => {})); });
 
@@ -60,30 +60,6 @@ async function cacheFirst(req, name) {
   if (storable(r)) keep(cache, req, r);
   return r;
 }
-// Les réponses 206 ne peuvent pas être mises en cache telles quelles : on les range en 200 sous une clé « URL + plage ».
-// La plage va dans la chaîne de requête : le cache ignore l'ancre (#…) en comparant les adresses, toutes les plages d'une dalle se confondraient.
-const dataKey = (req) => new Request(req.url + (req.url.includes('?') ? '&' : '?') + '__range=' + encodeURIComponent(req.headers.get('range') || 'all'));
-async function dataFirst(req) {
-  const cache = await caches.open(DATA), key = dataKey(req), hit = await cache.match(key);
-  if (hit) {
-    const h = new Headers(hit.headers), range = h.get('x-content-range');
-    if (range) { h.set('Content-Range', range); return new Response(hit.body, { status: 206, headers: h }); }
-    return hit;
-  }
-  const r = await fetch(req);
-  if (r.status === 206) { // un 200 serait le fichier entier : on ne le garde pas en mémoire
-    try {
-      const copy = r.clone(), h = new Headers();
-      for (const k of ['content-type', 'content-length', 'etag']) if (copy.headers.get(k)) h.set(k, copy.headers.get(k));
-      if (copy.headers.get('content-range')) h.set('x-content-range', copy.headers.get('content-range'));
-      cache.put(key, new Response(await copy.arrayBuffer(), { status: 200, headers: h })).then(async () => {
-        if (++puts % 25 === 0) { const ks = await cache.keys(); for (let i = 0; i < ks.length - MAX_DATA; i++) await cache.delete(ks[i]); } // les plus anciennes d'abord
-      }).catch(() => {});
-    } catch { /* lecture interrompue ou cache plein : la réponse du réseau est rendue telle quelle */ }
-  }
-  return r;
-}
-
 // Fonds de carte (images de tuiles) : cache d'abord, plafonné ; une scène se rouvre ainsi avec son fond, même sans réseau
 let mapPuts = 0;
 async function mapFirst(req) {
@@ -99,7 +75,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (/\.copc\.laz$/i.test(url.pathname)) { e.respondWith(dataFirst(req)); return; }
+  if (/\.copc\.laz$/i.test(url.pathname)) return; // dalles : réseau direct, le worker vérifie les réponses et tient son propre cache
   if (isTile(url)) { e.respondWith(mapFirst(req)); return; }
   if (url.origin === self.location.origin) { e.respondWith(networkFirst(req, url)); return; }
   if (isLib(url)) e.respondWith(cacheFirst(req, LIBS));

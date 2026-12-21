@@ -840,3 +840,12 @@ details > summary:has(.sec-help)::after { margin-left: 0; }
 #ro-sim-out td:last-child { text-align: right; }
 #ro-sim-chart svg { display: block; width: 100%; height: auto; color: var(--text); }
 #ro-sim-chart g:hover rect + rect { opacity: .7; }
+
+/* Piscines */
+#pool-table { font-size: 11px; table-layout: auto; width: 100%; }
+#pool-table th, #pool-table td { white-space: nowrap; padding: 3px 4px; }
+#pool-table td:last-child, #pool-table th:last-child { text-align: right; }
+#pool-table tr.pool-sel td { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.pool-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #00e5ff; box-sizing: border-box; }
+.pool-dot.pool-possible { background: transparent; border: 2px solid #00e5ff; }
+#pool-sel { display: block; margin-top: 4px; }

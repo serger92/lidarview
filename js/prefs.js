@@ -6,6 +6,7 @@ import { refreshScaleBar } from './scalebar.js';
 import { state, hooks } from './state.js';
 import { applyTheme } from './panel.js';
 import { renderStatus } from './status.js';
+import { NODE_CACHE } from './copcio.js'; // « copc-v3 » : nœuds de dalles gardés par worker.js
 
 const A11Y = 'a11y';
 export function applyA11y(o) {
@@ -18,7 +19,7 @@ async function offlineSummary() {
   if (!('caches' in window)) return 'Le cache hors ligne n\'est pas disponible dans ce navigateur.';
   try {
     const n = async (name) => (await (await caches.open(name)).keys()).length;
-    const [app, libs, data, maps] = await Promise.all([n('app-v1'), n('libs-v1'), n('copc-v2'), n('maps-v1')]);
+    const [app, libs, data, maps] = await Promise.all([n('app-v1'), n('libs-v1'), n(NODE_CACHE), n('maps-v1')]);
     const ctl = navigator.serviceWorker?.controller ? 'actif' : 'pas encore actif (recharge la page)';
     return `Cache ${ctl} : ${app} fichiers de l'application, ${libs} bibliothèques, ${data} morceaux de dalles, ${maps} tuiles de fonds de carte.`;
   } catch { return 'Cache indisponible.'; }
@@ -56,7 +57,7 @@ export function initPrefs() {
   for (const id of ['pref-big', 'pref-contrast', 'pref-calm']) $(id).onchange = onA11y;
   applyA11y({ big: $('pref-big').checked, contrast: $('pref-contrast').checked, calm: $('pref-calm').checked });
   $('pref-clear-cache').onclick = async () => {
-    for (const k of ['app-v1', 'libs-v1', 'copc-v1', 'copc-v2', 'maps-v1']) await caches.delete(k).catch(() => {});
+    for (const k of ['app-v1', 'libs-v1', 'copc-v1', 'copc-v2', NODE_CACHE, 'maps-v1']) await caches.delete(k).catch(() => {});
     $('offline-info').textContent = await offlineSummary();
   };
   $('pref-clear-usage').onclick = () => { resetUsage(); renderUsage(); };

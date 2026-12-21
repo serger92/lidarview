@@ -2,13 +2,15 @@
 // Les bornes viennent des centiles de l'altitude, élargies d'une marge généreuse : le relief réel, même très accidenté, n'est jamais touché.
 
 // Bornes d'altitude plausibles { lo, hi } pour pos (x, y, z entrelacés), n points ; échantillonne au plus `max` points
+let scratch = new Float64Array(0); // tampon de tri réutilisé d'un appel à l'autre (zBounds tourne à chaque reconstruction du nuage)
 export function zBounds(pos, n, max = 200000) {
   if (!n) return { lo: -Infinity, hi: Infinity };
-  const step = Math.max(1, Math.floor(n / max)), zs = [];
-  for (let i = 0; i < n; i += step) { const z = pos[3 * i + 2]; if (Number.isFinite(z)) zs.push(z); }
-  if (!zs.length) return { lo: -Infinity, hi: Infinity };
-  zs.sort((a, b) => a - b);
-  const q = (p) => zs[Math.min(zs.length - 1, Math.floor(p * zs.length))], p1 = q(0.0005), p2 = q(0.9995), margin = Math.max(60, 0.5 * (p2 - p1));
+  const step = Math.max(1, Math.floor(n / max)), cap = Math.ceil(n / step); let m = 0;
+  if (scratch.length < cap) scratch = new Float64Array(cap);
+  for (let i = 0; i < n; i += step) { const z = pos[3 * i + 2]; if (Number.isFinite(z)) scratch[m++] = z; }
+  if (!m) return { lo: -Infinity, hi: Infinity };
+  const zs = scratch.subarray(0, m).sort(); // tri numérique natif d'un tableau typé : dix fois plus rapide qu'un tableau ordinaire trié avec comparateur, mêmes centiles
+  const q = (p) => zs[Math.min(m - 1, Math.floor(p * m))], p1 = q(0.0005), p2 = q(0.9995), margin = Math.max(60, 0.5 * (p2 - p1));
   return { lo: p1 - margin, hi: p2 + margin };
 }
 

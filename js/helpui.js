@@ -30,7 +30,7 @@ export function showDoc(on, id) {
 }
 
 // Aide contextuelle : section du panneau (id du <details>) → chapitre de la documentation
-export const HELP = { maplayers: 'map', places: 'save', adv3d: 'view3d', osm: 'view3d', measure: 'measure', analyses: 'buildings', reliefwater: 'relief', terrainx: 'relief', landscape: 'buildings', 'stats-card': 'measure', terrain: 'relief', sun: 'sun', altitude: 'view3d', scenes3d: 'save', tour: 'save', flight: 'export', walk: 'view3d', lasso: 'measure', trail: 'measure', trees: 'buildings', opendata: 'opendata', roofs: 'buildings', massing: 'buildings', earthwork: 'measure', toponyms: 'view3d', peaks: 'relief' };
+export const HELP = { maplayers: 'map', places: 'save', adv3d: 'view3d', osm: 'view3d', measure: 'measure', analyses: 'buildings', reliefwater: 'relief', terrainx: 'relief', landscape: 'buildings', 'stats-card': 'measure', terrain: 'relief', sun: 'sun', altitude: 'view3d', scenes3d: 'save', tour: 'save', flight: 'export', walk: 'view3d', lasso: 'measure', trail: 'measure', trees: 'buildings', opendata: 'opendata', roofs: 'buildings', massing: 'buildings', earthwork: 'measure', toponyms: 'view3d', pools: 'buildings', peaks: 'relief' };
 function sectionHelp() {
   for (const [sec, id] of Object.entries(HELP)) {
     const sum = document.querySelector(`details#${sec} > summary`); if (!sum) continue;
